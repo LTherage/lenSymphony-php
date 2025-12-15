@@ -43,37 +43,6 @@
         @if($partitions->count() > 0)
             <div class="row g-4">
                 @foreach($partitions as $partition)
-                   {{-- <div class="col-md-6 col-lg-4">
-                        <div class="card h-100">
-                            <div class="card-body">
-                                <h5 class="card-title fw-bold text-truncate" title="{{ $partition->titre }}">
-                                    {{ $partition->titre }}
-                                </h5>
-                                <p class="card-text text-muted mb-2">
-                                    <i class="bi bi-person"></i> {{ $partition->compositeur }}
-                                </p>
-                                <p class="card-text small">
-                                    <span class="badge bg-info">{{ $partition->genre }}</span>
-                                    <span class="badge bg-secondary">{{ $partition->arrangements()->count() }} arrangements</span>
-                                </p>
-                                <p class="card-text text-muted small">
-                                    <i class="bi bi-calendar"></i> {{ $partition->dateAjout->format('d/m/Y') }}
-                                </p>
-                            </div>
-                            <div class="card-footer bg-light">
-                                @auth
-                                    <a href="{{ route('partitions.show', $partition) }}" class="btn btn-sm btn-primary w-100">
-                                        <i class="bi bi-eye"></i> Voir
-                                    </a>
-                                @else
-                                    <a href="{{ route('login') }}" class="btn btn-sm btn-primary w-100">
-                                        <i class="bi bi-lock"></i> Se connecter pour voir
-                                    </a>
-                                @endauth
-                            </div>
-                        </div>
-                    </div>--}}
-
                     <x-partition-card :partition="$partition" />
                 @endforeach
             </div>
@@ -100,15 +69,17 @@
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="card h-100 text-center">
-                    <div class="card-body">
-                        <div class="display-4 text-primary mb-3">
-                            <i class="bi bi-shuffle"></i>
+                <a href="{{ route('arrangements.index') }}" class="text-decoration-none text-reset">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <div class="display-4 text-primary mb-3">
+                                <i class="bi bi-shuffle"></i>
+                            </div>
+                            <h5 class="card-title fw-bold">Arrangements</h5>
+                            <p class="card-text text-muted">Découvrez des arrangements créatifs et innovants de vos morceaux préférés.</p>
                         </div>
-                        <h5 class="card-title fw-bold">Arrangements</h5>
-                        <p class="card-text text-muted">Découvrez des arrangements créatifs et innovants de vos morceaux préférés.</p>
                     </div>
-                </div>
+                </a>
             </div>
             <div class="col-md-4">
                 <div class="card h-100 text-center">
