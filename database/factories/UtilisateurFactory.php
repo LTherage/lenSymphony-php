@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\Utilisateur;
+use Illuminate\Support\Facades\Hash;
 
 class UtilisateurFactory extends Factory
 {
@@ -16,6 +17,7 @@ class UtilisateurFactory extends Factory
             'username' => $this->faker->userName(),
             'avatar' => $this->faker->imageUrl(100, 100, 'people'),
             'role' => $this->faker->randomElement(['utilisateur', 'administrateur']),
+            'password' => Hash::make('password123'),
         ];
     }
 }

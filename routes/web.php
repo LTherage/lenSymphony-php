@@ -1,9 +1,75 @@
 <?php
-
+use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\LoginController;
+use App\Http\Controllers\PartitionController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () { return view('home');})->name('home');
+// ============================================================
+// ROUTES PUBLIQUES (Visiteur + Authentifiés)
+// ============================================================
 
-Route::get('/about', function () { return view('about');})->name('about');
+Route::get('/', function () { return view('home'); })->name('home');
+Route::get('/about', function () { return view('about'); })->name('about');
+Route::get('/contact', function () { return view('contact'); })->name('contact');
 
-Route::get('/contact', function () { return view('contact');})->name('contact');
+// ============================================================
+// ROUTES D'AUTHENTIFICATION (Visiteur seulement - guest)
+// ============================================================
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', function () { return view('auth.login'); })->name('login');
+    Route::post('/login', [LoginController::class, 'store']);
+
+    Route::get('/register', function () { return view('auth.register'); })->name('register');
+    Route::post('/register', [\Laravel\Fortify\Http\Controllers\RegisteredUserController::class, 'store']);
+
+    Route::get('/forgot-password', function () { return view('auth.forgotPassword'); })->name('password.request');
+    Route::post('/forgot-password', [\Laravel\Fortify\Http\Controllers\PasswordResetLinkController::class, 'store'])->name('password.email');
+
+    Route::get('/reset-password/{token}', function ($token) { return view('auth.resetPassword', ['request' => request()]); })->name('password.reset');
+    Route::post('/reset-password', [\Laravel\Fortify\Http\Controllers\NewPasswordController::class, 'store'])->name('password.update');
+});
+
+// Route de déconnexion (Authentifiés seulement)
+Route::post('/logout', [\Laravel\Fortify\Http\Controllers\AuthenticatedSessionController::class, 'destroy'])->name('logout')->middleware('auth');
+
+// ============================================================
+// ROUTES UTILISATEUR (Authentifiés seulement)
+// ============================================================
+
+Route::middleware('utilisateur')->group(function() {
+    // Profil utilisateur
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    // Liste complète des partitions (utilisateurs connectés)
+    Route::get('/partitions', [PartitionController::class, 'index'])->name('partitions.index');
+    Route::get('/partitions/{partition}', [PartitionController::class, 'show'])->name('partitions.show');
+});
+
+// ============================================================
+// ROUTES ARRANGEUR (Arrangeur et Administrateur)
+// ============================================================
+
+Route::middleware('arrangeur')->group(function() {
+    // Création de partitions
+    Route::get('/partitions/create', [PartitionController::class, 'create'])->name('partitions.create');
+    Route::post('/partitions', [PartitionController::class, 'store'])->name('partitions.store');
+
+    // Modification de partitions (vérifiée dans la policy)
+    Route::get('/partitions/{partition}/edit', [PartitionController::class, 'edit'])->name('partitions.edit');
+    Route::put('/partitions/{partition}', [PartitionController::class, 'update'])->name('partitions.update');
+
+    // Suppression de partitions (vérifiée dans la policy)
+    Route::delete('/partitions/{partition}', [PartitionController::class, 'destroy'])->name('partitions.destroy');
+});
+
+// ============================================================
+// ROUTES ADMINISTRATEUR (Admin seulement)
+// ============================================================
+
+Route::middleware(['auth', 'administrateur'])->prefix('admin')->name('admin.')->group(function () {
+    // Gestion des utilisateurs
+    Route::resource('users', AdminUserController::class)->only(['index','create','store','edit','update','destroy']);
+});

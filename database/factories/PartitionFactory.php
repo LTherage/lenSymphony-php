@@ -18,7 +18,7 @@ class PartitionFactory extends Factory
             'genre' => $this->faker->randomElement(['Classique', 'Jazz', 'Pop', 'Rock', 'Electronique']),
             'description' => $this->faker->paragraph(),
             'dateAjout' => $this->faker->dateTimeThisYear(),
-            'utilisateur_id' => Utilisateur::inRandomOrder()->first()->id ?? Utilisateur::factory(),
+            'user_id' => Utilisateur::inRandomOrder()->first()->id ?? Utilisateur::factory(),
         ];
     }
 }
