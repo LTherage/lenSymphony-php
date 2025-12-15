@@ -62,7 +62,7 @@ Route::middleware('utilisateur')->group(function() {
 // ROUTES ARRANGEUR (Arrangeur et Administrateur)
 // ============================================================
 
-Route::middleware('arrangeur')->group(function() {
+Route::middleware(['arrangeur', 'administrateur'])->group(function() {
     // Création de partitions
     Route::get('/partitions/create', [PartitionController::class, 'create'])->name('partitions.create');
     Route::post('/partitions', [PartitionController::class, 'store'])->name('partitions.store');
@@ -78,6 +78,9 @@ Route::middleware('arrangeur')->group(function() {
     Route::get('/arrangements/{arrangement}/edit', [ArrangementController::class, 'edit'])->name('arrangements.edit');
     Route::put('/arrangements/{arrangement}', [ArrangementController::class, 'update'])->name('arrangements.update');
     Route::delete('/arrangements/{arrangement}', [ArrangementController::class, 'destroy'])->name('arrangements.destroy');
+    Route::get('/arrangements/create', [ArrangementController::class, 'create'])->name('arrangements.create');
+    Route::post('/arrangements', [ArrangementController::class, 'store'])->name('arrangements.store');
+
 });
 
 // ============================================================

@@ -43,7 +43,7 @@
         @if($partitions->count() > 0)
             <div class="row g-4">
                 @foreach($partitions as $partition)
-                   {{-- <div class="col-md-6 col-lg-4">
+                   <div class="col-md-6 col-lg-4">
                         <div class="card h-100">
                             <div class="card-body">
                                 <h5 class="card-title fw-bold text-truncate" title="{{ $partition->titre }}">
@@ -72,9 +72,7 @@
                                 @endauth
                             </div>
                         </div>
-                    </div>--}}
-
-                    <x-partition-card :partition="$partition" />
+                    </div>
                 @endforeach
             </div>
         @else

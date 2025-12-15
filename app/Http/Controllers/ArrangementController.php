@@ -13,18 +13,26 @@ class ArrangementController extends Controller
         return view('arrangements.index', compact('arrangements'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('arrangements.create');
+        $this->authorize('create', Arrangement::class);
+
+        $partitionId = $request->get('partition');
+        $partition = \App\Models\Partition::findOrFail($partitionId);
+
+        return view('arrangements.create', compact('partition'));
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
-            'title' => 'required|string|max:255',
+            'titre' => 'required|string|max:255',
             'date' => 'nullable|date',
-            // ajouter les règles nécessaires
+            'partition_id' => 'required|exists:partitions,id',
         ]);
+
+        $data['user_id'] = auth()->id();
+        $data['dateAjout'] = $data['date'] ?? now();
 
         Arrangement::create($data);
 
@@ -44,12 +52,15 @@ class ArrangementController extends Controller
     public function update(Request $request, Arrangement $arrangement)
     {
         $data = $request->validate([
-            'title' => 'required|string|max:255',
+            'titre' => 'required|string|max:255',
             'date' => 'nullable|date',
-            // ajouter les règles nécessaires
         ]);
 
-        $arrangement->update($data);
+        if (isset($data['date'])) {
+            $arrangement->dateAjout = $data['date'];
+        }
+        $arrangement->titre = $data['titre'];
+        $arrangement->save();
 
         return redirect()->route('arrangements.show', $arrangement)->with('success', 'Arrangement mis à jour.');
     }
