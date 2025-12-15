@@ -1,5 +1,7 @@
 <?php
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\NewPasswordController;
+use App\Http\Controllers\PasswordResetLinkController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PartitionController;
@@ -24,11 +26,11 @@ Route::middleware('guest')->group(function () {
     Route::get('/register', function () { return view('auth.register'); })->name('register');
     Route::post('/register', [\Laravel\Fortify\Http\Controllers\RegisteredUserController::class, 'store']);
 
-    Route::get('/forgot-password', function () { return view('auth.forgotPassword'); })->name('password.request');
-    Route::post('/forgot-password', [\Laravel\Fortify\Http\Controllers\PasswordResetLinkController::class, 'store'])->name('password.email');
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.update');
 
-    Route::get('/reset-password/{token}', function ($token) { return view('auth.resetPassword', ['request' => request()]); })->name('password.reset');
-    Route::post('/reset-password', [\Laravel\Fortify\Http\Controllers\NewPasswordController::class, 'store'])->name('password.update');
 });
 
 // Route de déconnexion (Authentifiés seulement)
