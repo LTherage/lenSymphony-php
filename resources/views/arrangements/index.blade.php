@@ -4,9 +4,18 @@
 
 @section('content')
     <div class="container py-5">
-        <h1 class="fw-bold mb-4">
-            <i class="bi bi-music-note-list"></i> Gérer les arrangements
-        </h1>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="fw-bold mb-0">
+                <i class="bi bi-music-note-list"></i> Gérer les arrangements
+            </h1>
+
+            @can('create', App\Models\Arrangement::class)
+                <a href="{{ route('arrangements.create') }}" class="btn btn-lg" style="background:#a78bfa; color:white;">
+                    <i class="bi bi-plus-circle"></i> Créer un arrangement
+                </a>
+            @endcan
+        </div>
+
 
         <div class="list-group shadow-sm">
             @forelse($arrangements as $arrangement)
