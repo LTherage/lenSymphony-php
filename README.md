@@ -1,59 +1,223 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# LenSymphony-Web
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Présentation du projet
 
-## About Laravel
+LenSymphony-Web est une application web dédiée au partage de partitions musicales et de leurs arrangements.  
+Elle permet aux utilisateurs de consulter des partitions, de proposer des arrangements instrumentaux et d’interagir via des commentaires et des likes.
+```plantuml
+@startuml
+title MCD - LenSymphony-Web
+hide empty members
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+class Utilisateur {
+email
+username
+avatar
+role
+}
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+class Partition {
+titre
+compositeur
+genre
+description
+dateAjout
+}
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+class Arrangement {
+nom
+description
+dateAjout
+}
 
-## Learning Laravel
+class Arrangement_Instrument {
+numeroPiste
+}
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+class Instrument {
+nom
+}
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+class Commentaire {
+titre
+contenu
+note
+datePublication
+}
 
-## Laravel Sponsors
+class Like {
+type
+}
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Utilisateur "1" -- "0..*" Partition : crée
+Utilisateur "1" -- "0..*" Arrangement : arrange
+Partition "1" -- "0..*" Arrangement : possède
 
-### Premium Partners
+Arrangement "*" -- "*" Instrument
+(Arrangement, Instrument) .. "0..*" Arrangement_Instrument
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Utilisateur "1" -- "0..*" Commentaire : écrit
+Arrangement "1" -- "0..*" Commentaire : reçoit
 
-## Contributing
+Utilisateur "1" -- "0..*" Like : exprime
+Arrangement "1" -- "0..*" Like : reçoit
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+newpage
+hide empty members
 
-## Code of Conduct
+title MLD - LenSymphony-Web
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+class Utilisateur {
+id : INT <<PK>>
+email : VARCHAR(255)
+username : VARCHAR(50)
+avatar : VARCHAR(255)
+role : ENUM
+}
 
-## Security Vulnerabilities
+class Partition {
+id : INT <<PK>>
+titre : VARCHAR(50)
+compositeur : VARCHAR(50)
+genre : VARCHAR(20)
+description : TEXT
+dateAjout : DATETIME
+utilisateur_id : INT <<FK>>
+}
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+class Arrangement {
+id : INT <<PK>>
+nom : VARCHAR(50)
+description : TEXT
+dateAjout : DATETIME
+utilisateur_id : INT <<FK>>
+partition_id : INT <<FK>>
+}
 
-## License
+class Instrument {
+id : INT <<PK>>
+nom : VARCHAR(50)
+}
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+class Arrangement_Instrument {
+arrangement_id : INT <<FK>>
+instrument_id : INT <<FK>>
+numeroPiste : INT
+}
+
+class Commentaire {
+id : INT <<PK>>
+titre : VARCHAR(50)
+contenu : TEXT
+note : INT
+datePublication : DATETIME
+utilisateur_id : INT <<FK>>
+arrangement_id : INT <<FK>>
+}
+
+class Like {
+id : INT <<PK>>
+type : ENUM
+utilisateur_id : INT <<FK>>
+arrangement_id : INT <<FK>>
+}
+
+Utilisateur "1" -- "0..*" Partition : FK utilisateur_id
+Utilisateur "1" -- "0..*" Arrangement : FK utilisateur_id
+Partition "1" -- "0..*" Arrangement : FK partition_id
+
+
+Utilisateur "1" -- "0..*" Commentaire : FK utilisateur_id
+Arrangement "1" -- "0..*" Commentaire : FK arrangement_id
+
+Utilisateur "1" -- "0..*" Like : FK utilisateur_id
+Arrangement "1" -- "0..*" Like : FK arrangement_id
+
+@enduml
+```
+
+## Dictionnaire de données de lensymphony-web
+
+---
+
+### Table : Utilisateur
+
+| Nom de la table | Nom du champ | Type de données | Contraintes | Description |
+|----------------|-------------|----------------|-------------|-------------|
+| Utilisateur | id | INT | PRIMARY KEY, AUTO_INCREMENT | Identifiant unique de l’utilisateur |
+| Utilisateur | email | VARCHAR(255) | NOT NULL, UNIQUE | Adresse e-mail de l’utilisateur |
+| Utilisateur | username | VARCHAR(50) | NOT NULL | Nom d’utilisateur |
+| Utilisateur | avatar | VARCHAR(255) | NULLABLE | Chemin vers l’avatar de l’utilisateur |
+| Utilisateur | role | ENUM | NOT NULL | Rôle de l’utilisateur (utilisateur, administrateur) |
+
+---
+
+### Table : Partition
+
+| Nom de la table | Nom du champ | Type de données | Contraintes | Description |
+|----------------|-------------|----------------|-------------|-------------|
+| Partition | id | INT | PRIMARY KEY, AUTO_INCREMENT | Identifiant unique de la partition |
+| Partition | titre | VARCHAR(50) | NOT NULL | Titre de la partition |
+| Partition | compositeur | VARCHAR(50) | NOT NULL | Nom du compositeur |
+| Partition | genre | VARCHAR(20) | NOT NULL | Genre musical |
+| Partition | description | TEXT | NULLABLE | Description de la partition |
+| Partition | dateAjout | DATETIME | NOT NULL | Date d’ajout de la partition |
+| Partition | utilisateur_id | INT | FOREIGN KEY, NOT NULL | Utilisateur ayant créé la partition |
+
+---
+
+### Table : Arrangement
+
+| Nom de la table | Nom du champ | Type de données | Contraintes | Description |
+|----------------|-------------|----------------|-------------|-------------|
+| Arrangement | id | INT | PRIMARY KEY, AUTO_INCREMENT | Identifiant unique de l’arrangement |
+| Arrangement | nom | VARCHAR(50) | NOT NULL | Nom de l’arrangement |
+| Arrangement | description | TEXT | NULLABLE | Description de l’arrangement |
+| Arrangement | dateAjout | DATETIME | NOT NULL | Date d’ajout de l’arrangement |
+| Arrangement | utilisateur_id | INT | FOREIGN KEY, NOT NULL | Utilisateur ayant créé l’arrangement |
+| Arrangement | partition_id | INT | FOREIGN KEY, NOT NULL | Partition associée |
+
+---
+
+### Table : Instrument
+
+| Nom de la table | Nom du champ | Type de données | Contraintes | Description |
+|----------------|-------------|----------------|-------------|-------------|
+| Instrument | id | INT | PRIMARY KEY, AUTO_INCREMENT | Identifiant unique de l’instrument |
+| Instrument | nom | VARCHAR(50) | NOT NULL | Nom de l’instrument |
+
+---
+
+### Table : Arrangement_Instrument
+
+| Nom de la table | Nom du champ | Type de données | Contraintes | Description |
+|----------------|-------------|----------------|-------------|-------------|
+| Arrangement_Instrument | arrangement_id | INT | FOREIGN KEY, NOT NULL | Référence vers l’arrangement |
+| Arrangement_Instrument | instrument_id | INT | FOREIGN KEY, NOT NULL | Référence vers l’instrument |
+| Arrangement_Instrument | numeroPiste | INT |  NOT NULL | Numéro de la piste de l’instrument dans l’arrangement |
+
+---
+
+### Table : Commentaire
+
+| Nom de la table | Nom du champ | Type de données | Contraintes | Description |
+|----------------|-------------|----------------|-------------|-------------|
+| Commentaire | id | INT | PRIMARY KEY, AUTO_INCREMENT | Identifiant unique du commentaire |
+| Commentaire | titre | VARCHAR(50) | NOT NULL | Titre du commentaire |
+| Commentaire | contenu | TEXT | NOT NULL | Contenu du commentaire |
+| Commentaire | note | INT | NOT NULL | Note attribuée à l’arrangement |
+| Commentaire | datePublication | DATETIME | NOT NULL | Date de publication |
+| Commentaire | utilisateur_id | INT | FOREIGN KEY, NOT NULL | Utilisateur auteur du commentaire |
+| Commentaire | arrangement_id | INT | FOREIGN KEY, NOT NULL | Arrangement commenté |
+
+---
+
+### Table : Like
+
+| Nom de la table | Nom du champ | Type de données | Contraintes | Description |
+|----------------|-------------|----------------|-------------|-------------|
+| Like | id | INT | PRIMARY KEY, AUTO_INCREMENT | Identifiant unique du like |
+| Like | type | ENUM | NOT NULL | Type d’interaction (like ou dislike) |
+| Like | utilisateur_id | INT | FOREIGN KEY, NOT NULL | Utilisateur à l’origine du like |
+| Like | arrangement_id | INT | FOREIGN KEY, NOT NULL | Arrangement concerné |
+
