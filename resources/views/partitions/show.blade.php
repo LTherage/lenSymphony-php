@@ -6,9 +6,48 @@
 <div class="container py-5">
     <div class="row">
         <div class="col-lg-8 mx-auto">
-            <a href="{{ route('partitions.index') }}" class="btn btn-secondary mb-4">
+            <a href="{{ route('home') }}" class="btn btn-secondary mb-4">
                 <i class="bi bi-arrow-left"></i> Retour
             </a>
+
+            <div class="d-flex gap-2 mb-3">
+                {{-- Créer --}}
+                @can('create', App\Models\Partition::class)
+                    <a href="{{ route('partitions.create') }}" class="btn btn-primary " >
+                        <i class="bi bi-plus-lg"></i> Créer
+                    </a>
+                @else
+                    <button class="btn btn-primary disabled" aria-disabled="true" title="Permission requise">
+                        <i class="bi bi-plus-lg"></i> Créer
+                    </button>
+                @endcan
+
+                {{-- Modifier --}}
+                @can('update', $partition)
+                    <a href="{{ route('partitions.edit', $partition) }}" class="btn btn-warning">
+                        <i class="bi bi-pencil-square"></i> Modifier
+                    </a>
+                @else
+                    <button class="btn btn-warning disabled" aria-disabled="true" title="Permission requise">
+                        <i class="bi bi-pencil-square"></i> Modifier
+                    </button>
+                @endcan
+
+                {{-- Supprimer --}}
+                @can('delete', $partition)
+                    <form method="POST" action="{{ route('partitions.destroy', $partition) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette partition ?')" style="display:inline;">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Supprimer
+                        </button>
+                    </form>
+                @else
+                    <button class="btn btn-danger disabled" aria-disabled="true" title="Permission requise">
+                        <i class="bi bi-trash"></i> Supprimer
+                    </button>
+                @endcan
+            </div>
 
             @if(session('success'))
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -56,19 +95,29 @@
                     <hr>
 
                     <div class="d-flex gap-2">
+                        {{-- Duplicate action buttons (visible) --}}
                         @can('update', $partition)
                             <a href="{{ route('partitions.edit', $partition) }}" class="btn btn-warning">
                                 <i class="bi bi-pencil-square"></i> Modifier
                             </a>
+                        @else
+                            <button class="btn btn-warning disabled" aria-disabled="true" title="Permission requise">
+                                <i class="bi bi-pencil-square"></i> Modifier
+                            </button>
                         @endcan
+
                         @can('delete', $partition)
-                            <form method="POST" action="{{ route('partitions.destroy', $partition) }}" style="display: inline;">
+                            <form method="POST" action="{{ route('partitions.destroy', $partition) }}" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette partition ?')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette partition ?')">
+                                <button type="submit" class="btn btn-danger">
                                     <i class="bi bi-trash"></i> Supprimer
                                 </button>
                             </form>
+                        @else
+                            <button class="btn btn-danger disabled" aria-disabled="true" title="Permission requise">
+                                <i class="bi bi-trash"></i> Supprimer
+                            </button>
                         @endcan
                     </div>
                 </div>
@@ -87,7 +136,7 @@
                                 <a href="#" class="list-group-item list-group-item-action">
                                     <div class="d-flex w-100 justify-content-between">
                                         <h6 class="mb-1 fw-bold">{{ $arrangement->titre }}</h6>
-                                        <small class="text-muted">{{ $arrangement->dateAjout }}</small>
+                                        <small class="text-muted">{{ optional($arrangement->dateAjout)->format('Y-m-d H:i') ?? $arrangement->dateAjout }}</small>
                                     </div>
                                     <p class="mb-1 text-muted small">Créateur: {{ $arrangement->utilisateur->username }}</p>
                                 </a>
@@ -104,4 +153,3 @@
     </div>
 </div>
 @endsection
-
