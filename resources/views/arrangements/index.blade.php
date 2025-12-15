@@ -9,11 +9,11 @@
                 <i class="bi bi-music-note-list"></i> Gérer les arrangements
             </h1>
 
-            @can('create', App\Models\Arrangement::class)
+            {{--@can('create', App\Models\Arrangement::class)
                 <a href="{{ route('arrangements.create') }}" class="btn btn-lg" style="background:#a78bfa; color:white;">
                     <i class="bi bi-plus-circle"></i> Créer un arrangement
                 </a>
-            @endcan
+            @endcan--}}
         </div>
 
 
