@@ -7,9 +7,9 @@
             @csrf
 
             <div class="mb-3">
-                <label for="name" class="form-label">Pseudo</label>
-                <input type="text" name="name" id="name" class="form-control" value="{{ old('name') }}" required autofocus>
-                @error('name')
+                <label for="email" class="form-label">Adresse email</label>
+                <input type="email" name="email" id="email" class="form-control" value="{{ old('email') }}" required autofocus>
+                @error('email')
                 <span class="text-danger">{{ $message }}</span>
                 @enderror
             </div>
