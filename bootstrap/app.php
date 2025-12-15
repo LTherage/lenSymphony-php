@@ -11,7 +11,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'administrateur' => \App\Http\Middleware\CheckAdministrateur::class,
+            'arrangeur' => \App\Http\Middleware\CheckArrangeur::class,
+            'utilisateur' => \App\Http\Middleware\CheckUtilisateur::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
