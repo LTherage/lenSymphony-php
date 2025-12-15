@@ -18,13 +18,11 @@ class RoleMiddleware
         $user = $request->user();
 
         if (!$user) {
-            return redirect()->guest(route('login'));
+            return redirect()->route('login');
         }
 
-        $userRole = $user->role ?? null;
-
-        if (!in_array($userRole, $roles, true)) {
-            abort(403, 'Accès non autorisé.');
+        if (!in_array($user->role, $roles, true)) {
+            abort(403, 'Vous n\'avez pas la permission d\'accéder à cette ressource.');
         }
 
         return $next($request);
