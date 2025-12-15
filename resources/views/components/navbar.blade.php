@@ -1,7 +1,22 @@
-<nav class="bg-indigo-600 text-white p-4">
-    <ul class="flex gap-4">
-        <li><a href="{{ route('home') }}" class="hover:underline">Home</a></li>
-        <li><a href="{{ route('about') }}" class="hover:underline">About</a></li>
-        <li><a href="{{ route('contact') }}" class="hover:underline">Contact</a></li>
-    </ul>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="{{ route('home') }}">MonSite</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('home') }}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('about') }}">About</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('contact') }}">Contact</a>
+                </li>
+            </ul>
+        </div>
+    </div>
 </nav>
