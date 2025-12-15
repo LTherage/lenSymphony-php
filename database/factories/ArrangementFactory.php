@@ -1,0 +1,24 @@
+<?php
+
+namespace Database\Factories;
+
+use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Models\Arrangement;
+use App\Models\Utilisateur;
+use App\Models\Partition;
+
+class ArrangementFactory extends Factory
+{
+    protected $model = Arrangement::class;
+
+    public function definition(): array
+    {
+        return [
+            'nom' => $this->faker->sentence(2),
+            'description' => $this->faker->paragraph(),
+            'dateAjout' => $this->faker->dateTimeBetween('-1 years', 'now'),
+            'utilisateur_id' => Utilisateur::factory(),
+            'partition_id' => Partition::factory(),
+        ];
+    }
+}
