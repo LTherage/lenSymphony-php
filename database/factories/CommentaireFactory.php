@@ -14,11 +14,9 @@ class CommentaireFactory extends Factory
     public function definition(): array
     {
         return [
-            'titre' => $this->faker->sentence(2),
             'contenu' => $this->faker->paragraph(),
-            'note' => $this->faker->numberBetween(1, 5),
-            'datePublication' => $this->faker->dateTimeThisYear(),
-            'utilisateur_id' => Utilisateur::factory(),
+            'dateAjout' => $this->faker->dateTimeThisYear(),
+            'user_id' => Utilisateur::factory(),
             'arrangement_id' => Arrangement::factory(),
         ];
     }

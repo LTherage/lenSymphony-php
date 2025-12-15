@@ -14,10 +14,10 @@ class ArrangementFactory extends Factory
     public function definition(): array
     {
         return [
-            'nom' => $this->faker->sentence(2),
+            'titre' => $this->faker->sentence(2),
             'description' => $this->faker->paragraph(),
             'dateAjout' => $this->faker->dateTimeBetween('-1 years', 'now'),
-            'utilisateur_id' => Utilisateur::factory(),
+            'user_id' => Utilisateur::factory(),
             'partition_id' => Partition::factory(),
         ];
     }
