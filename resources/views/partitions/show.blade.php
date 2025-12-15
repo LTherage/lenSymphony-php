@@ -1,0 +1,107 @@
+@extends('layouts.app')
+
+@section('title', $partition->titre)
+
+@section('content')
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <a href="{{ route('partitions.index') }}" class="btn btn-secondary mb-4">
+                <i class="bi bi-arrow-left"></i> Retour
+            </a>
+
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle"></i> {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
+
+            <div class="card mb-4">
+                <div class="card-body p-5">
+                    <h1 class="fw-bold mb-4">{{ $partition->titre }}</h1>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p class="mb-2">
+                                <strong><i class="bi bi-person"></i> Compositeur:</strong> {{ $partition->compositeur }}
+                            </p>
+                            <p class="mb-2">
+                                <strong><i class="bi bi-tag"></i> Genre:</strong>
+                                <span class="badge bg-info">{{ $partition->genre }}</span>
+                            </p>
+                            <p class="mb-2">
+                                <strong><i class="bi bi-calendar"></i> Date d'ajout:</strong> {{ $partition->dateAjout->format('d/m/Y H:i') }}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-2">
+                                <strong><i class="bi bi-shuffle"></i> Arrangements:</strong>
+                                <span class="badge bg-secondary">{{ $partition->arrangements()->count() }}</span>
+                            </p>
+                            <p class="mb-2">
+                                <strong><i class="bi bi-person-check"></i> Créateur:</strong> {{ $partition->utilisateur->username }}
+                            </p>
+                        </div>
+                    </div>
+
+                    @if($partition->description)
+                        <hr>
+                        <div class="mb-4">
+                            <h5 class="fw-bold mb-2">Description</h5>
+                            <p class="text-muted">{{ $partition->description }}</p>
+                        </div>
+                    @endif
+
+                    <hr>
+
+                    <div class="d-flex gap-2">
+                        @can('update', $partition)
+                            <a href="{{ route('partitions.edit', $partition) }}" class="btn btn-warning">
+                                <i class="bi bi-pencil-square"></i> Modifier
+                            </a>
+                        @endcan
+                        @can('delete', $partition)
+                            <form method="POST" action="{{ route('partitions.destroy', $partition) }}" style="display: inline;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette partition ?')">
+                                    <i class="bi bi-trash"></i> Supprimer
+                                </button>
+                            </form>
+                        @endcan
+                    </div>
+                </div>
+            </div>
+
+            @if($partition->arrangements()->count() > 0)
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0 fw-bold">
+                            <i class="bi bi-shuffle"></i> Arrangements
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            @foreach($partition->arrangements as $arrangement)
+                                <a href="#" class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1 fw-bold">{{ $arrangement->titre }}</h6>
+                                        <small class="text-muted">{{ $arrangement->dateAjout->format('d/m/Y') }}</small>
+                                    </div>
+                                    <p class="mb-1 text-muted small">Créateur: {{ $arrangement->utilisateur->username }}</p>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            @else
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle"></i> Aucun arrangement pour cette partition
+                </div>
+            @endif
+        </div>
+    </div>
+</div>
+@endsection
+
