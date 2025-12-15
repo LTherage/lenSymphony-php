@@ -130,3 +130,90 @@ Arrangement "1" -- "0..*" Like : FK arrangement_id
 @enduml
 ```
 
+## Dictionnaire de données de lensymphony-web
+
+
+## Dictionnaire de données – LenSymphony-Web
+
+---
+
+### Table : Utilisateur
+
+| Nom de la table | Nom du champ | Type de données | Contraintes | Description |
+|----------------|-------------|----------------|-------------|-------------|
+| Utilisateur | id | INT | PRIMARY KEY, AUTO_INCREMENT | Identifiant unique de l’utilisateur |
+| Utilisateur | email | VARCHAR(255) | NOT NULL, UNIQUE | Adresse e-mail de l’utilisateur |
+| Utilisateur | username | VARCHAR(50) | NOT NULL | Nom d’utilisateur |
+| Utilisateur | avatar | VARCHAR(255) | NULLABLE | Chemin vers l’avatar de l’utilisateur |
+| Utilisateur | role | ENUM | NOT NULL | Rôle de l’utilisateur (utilisateur, administrateur) |
+
+---
+
+### Table : Partition
+
+| Nom de la table | Nom du champ | Type de données | Contraintes | Description |
+|----------------|-------------|----------------|-------------|-------------|
+| Partition | id | INT | PRIMARY KEY, AUTO_INCREMENT | Identifiant unique de la partition |
+| Partition | titre | VARCHAR(50) | NOT NULL | Titre de la partition |
+| Partition | compositeur | VARCHAR(50) | NOT NULL | Nom du compositeur |
+| Partition | genre | VARCHAR(20) | NOT NULL | Genre musical |
+| Partition | description | TEXT | NULLABLE | Description de la partition |
+| Partition | dateAjout | DATETIME | NOT NULL | Date d’ajout de la partition |
+| Partition | utilisateur_id | INT | FOREIGN KEY, NOT NULL | Utilisateur ayant créé la partition |
+
+---
+
+### Table : Arrangement
+
+| Nom de la table | Nom du champ | Type de données | Contraintes | Description |
+|----------------|-------------|----------------|-------------|-------------|
+| Arrangement | id | INT | PRIMARY KEY, AUTO_INCREMENT | Identifiant unique de l’arrangement |
+| Arrangement | nom | VARCHAR(50) | NOT NULL | Nom de l’arrangement |
+| Arrangement | description | TEXT | NULLABLE | Description de l’arrangement |
+| Arrangement | dateAjout | DATETIME | NOT NULL | Date d’ajout de l’arrangement |
+| Arrangement | utilisateur_id | INT | FOREIGN KEY, NOT NULL | Utilisateur ayant créé l’arrangement |
+| Arrangement | partition_id | INT | FOREIGN KEY, NOT NULL | Partition associée |
+
+---
+
+### Table : Instrument
+
+| Nom de la table | Nom du champ | Type de données | Contraintes | Description |
+|----------------|-------------|----------------|-------------|-------------|
+| Instrument | id | INT | PRIMARY KEY, AUTO_INCREMENT | Identifiant unique de l’instrument |
+| Instrument | nom | VARCHAR(50) | NOT NULL | Nom de l’instrument |
+
+---
+
+### Table : Arrangement_Instrument
+
+| Nom de la table | Nom du champ | Type de données | Contraintes | Description |
+|----------------|-------------|----------------|-------------|-------------|
+| Arrangement_Instrument | arrangement_id | INT | FOREIGN KEY, NOT NULL | Référence vers l’arrangement |
+| Arrangement_Instrument | instrument_id | INT | FOREIGN KEY, NOT NULL | Référence vers l’instrument |
+
+---
+
+### Table : Commentaire
+
+| Nom de la table | Nom du champ | Type de données | Contraintes | Description |
+|----------------|-------------|----------------|-------------|-------------|
+| Commentaire | id | INT | PRIMARY KEY, AUTO_INCREMENT | Identifiant unique du commentaire |
+| Commentaire | titre | VARCHAR(50) | NOT NULL | Titre du commentaire |
+| Commentaire | contenu | TEXT | NOT NULL | Contenu du commentaire |
+| Commentaire | note | INT | NOT NULL | Note attribuée à l’arrangement |
+| Commentaire | datePublication | DATETIME | NOT NULL | Date de publication |
+| Commentaire | utilisateur_id | INT | FOREIGN KEY, NOT NULL | Utilisateur auteur du commentaire |
+| Commentaire | arrangement_id | INT | FOREIGN KEY, NOT NULL | Arrangement commenté |
+
+---
+
+### Table : Like
+
+| Nom de la table | Nom du champ | Type de données | Contraintes | Description |
+|----------------|-------------|----------------|-------------|-------------|
+| Like | id | INT | PRIMARY KEY, AUTO_INCREMENT | Identifiant unique du like |
+| Like | type | ENUM | NOT NULL | Type d’interaction (like ou dislike) |
+| Like | utilisateur_id | INT | FOREIGN KEY, NOT NULL | Utilisateur à l’origine du like |
+| Like | arrangement_id | INT | FOREIGN KEY, NOT NULL | Arrangement concerné |
+
