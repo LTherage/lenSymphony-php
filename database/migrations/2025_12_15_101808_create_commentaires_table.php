@@ -10,11 +10,9 @@ return new class extends Migration
     {
         Schema::create('commentaires', function (Blueprint $table) {
             $table->id();
-            $table->string('titre', 50);
             $table->text('contenu');
-            $table->integer('note');
-            $table->dateTime('datePublication');
-            $table->foreignId('utilisateur_id')->constrained('utilisateurs')->onDelete('cascade');
+            $table->dateTime('dateAjout');
+            $table->foreignId('user_id')->constrained('utilisateurs')->onDelete('cascade');
             $table->foreignId('arrangement_id')->constrained('arrangements')->onDelete('cascade');
             $table->timestamps();
         });
