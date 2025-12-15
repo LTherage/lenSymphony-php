@@ -6,6 +6,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PartitionController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ArrangementController;
 
 // ============================================================
 // ROUTES PUBLIQUES (Visiteur + Authentifiés)
@@ -48,6 +49,9 @@ Route::middleware('utilisateur')->group(function() {
     // Liste complète des partitions (utilisateurs connectés)
     Route::get('/partitions', [PartitionController::class, 'index'])->name('partitions.index');
     Route::get('/partitions/{partition}', [PartitionController::class, 'show'])->name('partitions.show');
+
+    Route::get('/arrangements', [ArrangementController::class, 'index'])->name('arrangements.index');
+    Route::get('/arrangements/{arrangement}', [ArrangementController::class, 'show'])->name('arrangements.show');
 });
 
 // ============================================================
@@ -65,6 +69,10 @@ Route::middleware('arrangeur')->group(function() {
 
     // Suppression de partitions (vérifiée dans la policy)
     Route::delete('/partitions/{partition}', [PartitionController::class, 'destroy'])->name('partitions.destroy');
+
+    Route::get('/arrangements/{arrangement}/edit', [ArrangementController::class, 'edit'])->name('arrangements.edit');
+    Route::put('/arrangements/{arrangement}', [ArrangementController::class, 'update'])->name('arrangements.update');
+    Route::delete('/arrangements/{arrangement}', [ArrangementController::class, 'destroy'])->name('arrangements.destroy');
 });
 
 // ============================================================
