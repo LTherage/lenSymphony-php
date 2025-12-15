@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Models\Utilisateur;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -12,14 +12,13 @@ class AdminUserController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('auth');
-        // ajouter d'autres middlewares d'autorisation si nécessaire, ex: ->middleware('can:manage-users');
+        $this->middleware(['auth', 'administrateur']);
     }
 
     // Liste des utilisateurs
     public function index()
     {
-        $users = User::orderBy('id', 'desc')->paginate(20);
+        $users = Utilisateur::orderBy('id', 'desc')->paginate(20);
         return view('admin.users.index', compact('users'));
     }
 
@@ -33,37 +32,41 @@ class AdminUserController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'name' => ['required','string','max:255'],
-            'email' => ['required','email','max:255', Rule::unique(User::class)],
-            'password' => ['required','string','min:8','confirmed'],
+            'username' => ['required','string','max:50'],
+            'email' => ['required','email','max:255', Rule::unique('utilisateurs')],
+            'password' => ['required','string','min:8','regex:/[A-Z]/','regex:/[a-z]/','regex:/[0-9]/','confirmed'],
+            'role' => ['required', Rule::in(['utilisateur', 'arrangeur', 'administrateur'])],
         ]);
 
-        $user = User::create([
-            'name' => $data['name'],
+        $user = Utilisateur::create([
+            'username' => $data['username'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
+            'role' => $data['role'],
         ]);
 
-        return redirect()->route('admin.users.index')->with('success', 'Utilisateur créé.');
+        return redirect()->route('admin.users.index')->with('success', 'Utilisateur créé avec succès.');
     }
 
     // Formulaire d'édition
-    public function edit(User $user)
+    public function edit(Utilisateur $user)
     {
         return view('admin.users.edit', compact('user'));
     }
 
     // Mettre à jour l'utilisateur
-    public function update(Request $request, User $user)
+    public function update(Request $request, Utilisateur $user)
     {
         $data = $request->validate([
-            'name' => ['required','string','max:255'],
-            'email' => ['required','email','max:255', Rule::unique(User::class)->ignore($user->id)],
-            'password' => ['nullable','string','min:8','confirmed'],
+            'username' => ['required','string','max:50'],
+            'email' => ['required','email','max:255', Rule::unique('utilisateurs')->ignore($user->id)],
+            'password' => ['nullable','string','min:8','regex:/[A-Z]/','regex:/[a-z]/','regex:/[0-9]/','confirmed'],
+            'role' => ['required', Rule::in(['utilisateur', 'arrangeur', 'administrateur'])],
         ]);
 
-        $user->name = $data['name'];
+        $user->username = $data['username'];
         $user->email = $data['email'];
+        $user->role = $data['role'];
 
         if (!empty($data['password'])) {
             $user->password = Hash::make($data['password']);
@@ -71,13 +74,19 @@ class AdminUserController extends Controller
 
         $user->save();
 
-        return redirect()->route('admin.users.index')->with('success', 'Utilisateur mis à jour.');
+        return redirect()->route('admin.users.index')->with('success', 'Utilisateur mis à jour avec succès.');
     }
 
     // Supprimer l'utilisateur
-    public function destroy(User $user)
+    public function destroy(Utilisateur $user)
     {
+        // Empêcher la suppression du dernier administrateur
+        if ($user->isAdmin() && Utilisateur::where('role', 'administrateur')->count() === 1) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'Impossible de supprimer le dernier administrateur.');
+        }
+
         $user->delete();
-        return redirect()->route('admin.users.index')->with('success', 'Utilisateur supprimé.');
+        return redirect()->route('admin.users.index')->with('success', 'Utilisateur supprimé avec succès.');
     }
 }
