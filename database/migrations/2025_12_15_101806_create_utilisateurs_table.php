@@ -13,7 +13,9 @@ return new class extends Migration
             $table->string('email', 255)->unique();
             $table->string('username', 50);
             $table->string('avatar', 255)->nullable();
-            $table->enum('role', ['utilisateur', 'administrateur'])->default('utilisateur');
+            $table->enum('role', ['utilisateur', 'arrangeur', 'administrateur'])->default('utilisateur');
+            $table->string('password');
+            $table->rememberToken();
             $table->timestamps();
         });
     }
