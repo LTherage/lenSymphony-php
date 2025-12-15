@@ -48,10 +48,14 @@ Route::middleware('utilisateur')->group(function() {
 
     // Liste complète des partitions (utilisateurs connectés)
     Route::get('/partitions', [PartitionController::class, 'index'])->name('partitions.index');
-    Route::get('/partitions/{partition}', [PartitionController::class, 'show'])->name('partitions.show');
+    // Contrainte numérique pour éviter que 'create' ou d'autres littéraux soient capturés
+    Route::get('/partitions/{partition}', [PartitionController::class, 'show'])->name('partitions.show')->whereNumber('partition');
+    // Allow authenticated users to request delete; actual permission checked in policy
+    Route::delete('/partitions/{partition}', [PartitionController::class, 'destroy'])->name('partitions.destroy')->whereNumber('partition');
 
     Route::get('/arrangements', [ArrangementController::class, 'index'])->name('arrangements.index');
-    Route::get('/arrangements/{arrangement}', [ArrangementController::class, 'show'])->name('arrangements.show');
+    // Même contrainte pour les arrangements
+    Route::get('/arrangements/{arrangement}', [ArrangementController::class, 'show'])->name('arrangements.show')->whereNumber('arrangement');
 });
 
 // ============================================================
@@ -68,7 +72,8 @@ Route::middleware('arrangeur')->group(function() {
     Route::put('/partitions/{partition}', [PartitionController::class, 'update'])->name('partitions.update');
 
     // Suppression de partitions (vérifiée dans la policy)
-    Route::delete('/partitions/{partition}', [PartitionController::class, 'destroy'])->name('partitions.destroy');
+    // Route::delete('/partitions/{partition}', [PartitionController::class, 'destroy'])->name('partitions.destroy');
+    // delete route moved to 'utilisateur' group so policy handles authorization
 
     Route::get('/arrangements/{arrangement}/edit', [ArrangementController::class, 'edit'])->name('arrangements.edit');
     Route::put('/arrangements/{arrangement}', [ArrangementController::class, 'update'])->name('arrangements.update');
@@ -82,4 +87,20 @@ Route::middleware('arrangeur')->group(function() {
 Route::middleware(['auth', 'administrateur'])->prefix('admin')->name('admin.')->group(function () {
     // Gestion des utilisateurs
     Route::resource('users', AdminUserController::class)->only(['index','create','store','edit','update','destroy']);
+});
+
+// Route de débogage temporaire pour inspecter l'utilisateur authentifié
+Route::get('/_debug-auth', function () {
+    $user = auth()->user();
+    if (!$user) {
+        return response()->json(['user' => null]);
+    }
+    return response()->json([
+        'user' => [
+            'id' => $user->id,
+            'email' => $user->email,
+            'username' => $user->username ?? null,
+            'role' => $user->role ?? null,
+        ],
+    ]);
 });

@@ -12,41 +12,60 @@
 
             <div class="d-flex gap-2 mb-3">
                 {{-- Créer --}}
-                @can('create', App\Models\Partition::class)
-                    <a href="{{ route('partitions.create') }}" class="btn btn-primary " >
+                @auth
+                    @can('create', App\Models\Partition::class)
+                        <a href="{{ route('partitions.create') }}" class="btn btn-primary">
+                            <i class="bi bi-plus-lg"></i> Créer
+                        </a>
+                    @else
+                        <button class="btn btn-primary disabled" aria-disabled="true" title="Permission requise">
+                            <i class="bi bi-plus-lg"></i> Créer
+                        </button>
+                    @endcan
+                @else
+                    {{-- Utilisateur non authentifié -> rediriger vers login pour créer --}}
+                    <a href="{{ route('login') }}" class="btn btn-primary" title="Connectez-vous pour créer">
                         <i class="bi bi-plus-lg"></i> Créer
                     </a>
-                @else
-                    <button class="btn btn-primary disabled" aria-disabled="true" title="Permission requise">
-                        <i class="bi bi-plus-lg"></i> Créer
-                    </button>
-                @endcan
+                @endauth
 
                 {{-- Modifier --}}
-                @can('update', $partition)
-                    <a href="{{ route('partitions.edit', $partition) }}" class="btn btn-warning">
+                @auth
+                    @can('update', $partition)
+                        <a href="{{ route('partitions.edit', $partition) }}" class="btn btn-warning">
+                            <i class="bi bi-pencil-square"></i> Modifier
+                        </a>
+                    @else
+                        <button class="btn btn-warning disabled" aria-disabled="true" title="Permission requise">
+                            <i class="bi bi-pencil-square"></i> Modifier
+                        </button>
+                    @endcan
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-warning" title="Connectez-vous pour modifier">
                         <i class="bi bi-pencil-square"></i> Modifier
                     </a>
-                @else
-                    <button class="btn btn-warning disabled" aria-disabled="true" title="Permission requise">
-                        <i class="bi bi-pencil-square"></i> Modifier
-                    </button>
-                @endcan
+                @endauth
 
                 {{-- Supprimer --}}
-                @can('delete', $partition)
-                    <form method="POST" action="{{ route('partitions.destroy', $partition) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette partition ?')" style="display:inline;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger">
+                @auth
+                    @can('delete', $partition)
+                        <form method="POST" action="{{ route('partitions.destroy', $partition) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette partition ?')" style="display:inline;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Supprimer
+                            </button>
+                        </form>
+                    @else
+                        <button class="btn btn-danger disabled" aria-disabled="true" title="Permission requise">
                             <i class="bi bi-trash"></i> Supprimer
                         </button>
-                    </form>
+                    @endcan
                 @else
-                    <button class="btn btn-danger disabled" aria-disabled="true" title="Permission requise">
+                    <a href="{{ route('login') }}" class="btn btn-danger" title="Connectez-vous pour supprimer">
                         <i class="bi bi-trash"></i> Supprimer
-                    </button>
-                @endcan
+                    </a>
+                @endauth
             </div>
 
             @if(session('success'))
@@ -96,29 +115,41 @@
 
                     <div class="d-flex gap-2">
                         {{-- Duplicate action buttons (visible) --}}
-                        @can('update', $partition)
-                            <a href="{{ route('partitions.edit', $partition) }}" class="btn btn-warning">
+                        @auth
+                            @can('update', $partition)
+                                <a href="{{ route('partitions.edit', $partition) }}" class="btn btn-warning">
+                                    <i class="bi bi-pencil-square"></i> Modifier
+                                </a>
+                            @else
+                                <button class="btn btn-warning disabled" aria-disabled="true" title="Permission requise">
+                                    <i class="bi bi-pencil-square"></i> Modifier
+                                </button>
+                            @endcan
+
+                            @can('delete', $partition)
+                                <form
+                                    action="{{ route('partitions.destroy', $partition) }}"
+                                    method="POST"
+                                    class="d-inline-block"
+                                    onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette partition ?');"
+                                >
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="bi bi-trash"></i> Supprimer
+                                    </button>
+                                </form>
+                            @endcan
+
+                        @else
+                            <a href="{{ route('login') }}" class="btn btn-warning" title="Connectez-vous pour modifier">
                                 <i class="bi bi-pencil-square"></i> Modifier
                             </a>
-                        @else
-                            <button class="btn btn-warning disabled" aria-disabled="true" title="Permission requise">
-                                <i class="bi bi-pencil-square"></i> Modifier
-                            </button>
-                        @endcan
-
-                        @can('delete', $partition)
-                            <form method="POST" action="{{ route('partitions.destroy', $partition) }}" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette partition ?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger">
-                                    <i class="bi bi-trash"></i> Supprimer
-                                </button>
-                            </form>
-                        @else
-                            <button class="btn btn-danger disabled" aria-disabled="true" title="Permission requise">
+                            <a href="{{ route('login') }}" class="btn btn-danger" title="Connectez-vous pour supprimer">
                                 <i class="bi bi-trash"></i> Supprimer
-                            </button>
-                        @endcan
+                            </a>
+                        @endauth
                     </div>
                 </div>
             </div>
