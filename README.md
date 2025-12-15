@@ -7,6 +7,7 @@ Elle permet aux utilisateurs de consulter des partitions, de proposer des arrang
 ```plantuml
 @startuml
 title MCD - LenSymphony-Web
+hide empty members
 
 class Utilisateur {
 email
@@ -52,8 +53,8 @@ Utilisateur "1" -- "0..*" Partition : crée
 Utilisateur "1" -- "0..*" Arrangement : arrange
 Partition "1" -- "0..*" Arrangement : possède
 
-Arrangement "1" -- "0..*" Arrangement_Instrument : contient
-Instrument "1" -- "0..*" Arrangement_Instrument : utilisé dans
+Arrangement "*" -- "*" Instrument
+(Arrangement, Instrument) .. "0..*" Arrangement_Instrument
 
 Utilisateur "1" -- "0..*" Commentaire : écrit
 Arrangement "1" -- "0..*" Commentaire : reçoit
@@ -62,6 +63,7 @@ Utilisateur "1" -- "0..*" Like : exprime
 Arrangement "1" -- "0..*" Like : reçoit
 
 newpage
+hide empty members
 
 title MLD - LenSymphony-Web
 
@@ -124,8 +126,6 @@ Utilisateur "1" -- "0..*" Partition : FK utilisateur_id
 Utilisateur "1" -- "0..*" Arrangement : FK utilisateur_id
 Partition "1" -- "0..*" Arrangement : FK partition_id
 
-Arrangement "1" -- "0..*" Arrangement_Instrument
-Instrument "1" -- "0..*" Arrangement_Instrument
 
 Utilisateur "1" -- "0..*" Commentaire : FK utilisateur_id
 Arrangement "1" -- "0..*" Commentaire : FK arrangement_id
