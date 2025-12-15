@@ -123,6 +123,15 @@
                 </div>
             </div>
 
+            {{-- BOUTON AJOUTER ARRANGEMENT --}}
+            <div class="mb-3">
+                @can('create', App\Models\Arrangement::class)
+                    <a href="{{ route('arrangements.create', ['partition' => $partition->id]) }}" class="btn btn-lg" style="background:#a78bfa; color:white;">
+                        <i class="bi bi-plus-circle"></i> Créer un arrangement
+                    </a>
+                @endcan
+            </div>
+
             @if($partition->arrangements()->count() > 0)
                 <div class="card">
                     <div class="card-header bg-light">
@@ -133,13 +142,31 @@
                     <div class="card-body">
                         <div class="list-group">
                             @foreach($partition->arrangements as $arrangement)
-                                <a href="#" class="list-group-item list-group-item-action">
-                                    <div class="d-flex w-100 justify-content-between">
+                                <div class="list-group-item list-group-item-action mb-2 rounded" style="border:1px solid #eee;">
+                                    <div class="d-flex w-100 justify-content-between align-items-center">
                                         <h6 class="mb-1 fw-bold">{{ $arrangement->titre }}</h6>
                                         <small class="text-muted">{{ optional($arrangement->dateAjout)->format('Y-m-d H:i') ?? $arrangement->dateAjout }}</small>
                                     </div>
                                     <p class="mb-1 text-muted small">Créateur: {{ $arrangement->utilisateur->username }}</p>
-                                </a>
+                                    <div class="d-flex gap-2 mt-2">
+                                        {{-- Modifier arrangement --}}
+                                        @can('update', $arrangement)
+                                            <a href="{{ route('arrangements.edit', $arrangement) }}" class="btn btn-warning btn-sm">
+                                                <i class="bi bi-pencil-square"></i> Modifier
+                                            </a>
+                                        @endcan
+                                        {{-- Supprimer arrangement --}}
+                                        @can('delete', $arrangement)
+                                            <form action="{{ route('arrangements.destroy', $arrangement) }}" method="POST" style="display:inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet arrangement ?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                    <i class="bi bi-trash"></i> Supprimer
+                                                </button>
+                                            </form>
+                                        @endcan
+                                    </div>
+                                </div>
                             @endforeach
                         </div>
                     </div>
