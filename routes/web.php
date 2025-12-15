@@ -72,7 +72,7 @@ Route::middleware(['arrangeur', 'administrateur'])->group(function() {
     Route::put('/partitions/{partition}', [PartitionController::class, 'update'])->name('partitions.update');
 
     // Suppression de partitions (vérifiée dans la policy)
-    // Route::delete('/partitions/{partition}', [PartitionController::class, 'destroy'])->name('partitions.destroy');
+    Route::delete('/partitions/{partition}', [PartitionController::class, 'destroy'])->name('partitions.destroy');
     // delete route moved to 'utilisateur' group so policy handles authorization
 
     Route::get('/arrangements/{arrangement}/edit', [ArrangementController::class, 'edit'])->name('arrangements.edit');
@@ -88,22 +88,6 @@ Route::middleware(['arrangeur', 'administrateur'])->group(function() {
 // ============================================================
 
 Route::middleware(['auth', 'administrateur'])->prefix('admin')->name('admin.')->group(function () {
-    // Gestion des utilisateurs
     Route::resource('users', AdminUserController::class)->only(['index','create','store','edit','update','destroy']);
 });
 
-// Route de débogage temporaire pour inspecter l'utilisateur authentifié
-Route::get('/_debug-auth', function () {
-    $user = auth()->user();
-    if (!$user) {
-        return response()->json(['user' => null]);
-    }
-    return response()->json([
-        'user' => [
-            'id' => $user->id,
-            'email' => $user->email,
-            'username' => $user->username ?? null,
-            'role' => $user->role ?? null,
-        ],
-    ]);
-});

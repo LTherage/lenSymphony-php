@@ -69,6 +69,8 @@ class ArrangementController extends Controller
     {
         $arrangement->delete();
 
-        return redirect()->route('arrangements.index')->with('success', 'Arrangement supprimé.');
+        return redirect()
+            ->back()
+            ->with('success', 'Arrangement supprimé.');
     }
 }
