@@ -103,8 +103,8 @@ class PartitionController extends Controller
 
         $partition->delete();
 
-        return redirect()->route('partitions.index')
+        // Redirect to home after deletion (user requested this behavior)
+        return redirect()->route('home')
             ->with('success', 'Partition supprimée avec succès !');
     }
 }
-

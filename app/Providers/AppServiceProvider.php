@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -21,5 +22,7 @@ class AppServiceProvider extends ServiceProvider
                 $request->input('email') ?: $request->ip()
             );
         });
+
+        Paginator::useBootstrapFive();
     }
 }

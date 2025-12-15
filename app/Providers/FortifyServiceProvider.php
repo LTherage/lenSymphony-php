@@ -21,7 +21,8 @@ class FortifyServiceProvider extends ServiceProvider
     {
         // Authentification personnalisée avec email insensible à la casse
         Fortify::authenticateUsing(function ($request) {
-            $user = Utilisateur::where('email', strtolower($request->email))->first();
+            // Utiliser une comparaison insensible à la casse pour l'email
+            $user = Utilisateur::whereRaw('LOWER(email) = ?', [strtolower($request->email)])->first();
 
             if ($user && Hash::check($request->password, $user->password)) {
                 return $user;
