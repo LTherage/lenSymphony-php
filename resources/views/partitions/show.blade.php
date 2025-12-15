@@ -87,7 +87,7 @@
                                 <a href="#" class="list-group-item list-group-item-action">
                                     <div class="d-flex w-100 justify-content-between">
                                         <h6 class="mb-1 fw-bold">{{ $arrangement->titre }}</h6>
-                                        <small class="text-muted">{{ $arrangement->dateAjout->format('d/m/Y') }}</small>
+                                        <small class="text-muted">{{ $arrangement->dateAjout }}</small>
                                     </div>
                                     <p class="mb-1 text-muted small">Créateur: {{ $arrangement->utilisateur->username }}</p>
                                 </a>
