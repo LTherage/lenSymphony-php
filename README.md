@@ -29,6 +29,10 @@ description
 dateAjout
 }
 
+class Arrangement_Instrument {
+numeroPiste
+}
+
 class Instrument {
 nom
 }
@@ -48,7 +52,8 @@ Utilisateur "1" -- "0..*" Partition : crée
 Utilisateur "1" -- "0..*" Arrangement : arrange
 Partition "1" -- "0..*" Arrangement : possède
 
-Arrangement "1..*" -- "1..*" Instrument : utilise
+Arrangement "1" -- "0..*" Arrangement_Instrument : contient
+Instrument "1" -- "0..*" Arrangement_Instrument : utilisé dans
 
 Utilisateur "1" -- "0..*" Commentaire : écrit
 Arrangement "1" -- "0..*" Commentaire : reçoit
@@ -95,6 +100,7 @@ nom : VARCHAR(50)
 class Arrangement_Instrument {
 arrangement_id : INT <<FK>>
 instrument_id : INT <<FK>>
+numeroPiste : INT
 }
 
 class Commentaire {
@@ -131,9 +137,6 @@ Arrangement "1" -- "0..*" Like : FK arrangement_id
 ```
 
 ## Dictionnaire de données de lensymphony-web
-
-
-## Dictionnaire de données – LenSymphony-Web
 
 ---
 
@@ -191,6 +194,7 @@ Arrangement "1" -- "0..*" Like : FK arrangement_id
 |----------------|-------------|----------------|-------------|-------------|
 | Arrangement_Instrument | arrangement_id | INT | FOREIGN KEY, NOT NULL | Référence vers l’arrangement |
 | Arrangement_Instrument | instrument_id | INT | FOREIGN KEY, NOT NULL | Référence vers l’instrument |
+| Arrangement_Instrument | numeroPiste | INT |  NOT NULL | Numéro de la piste de l’instrument dans l’arrangement |
 
 ---
 
