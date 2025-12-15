@@ -9,6 +9,8 @@ class Partition extends Model
 {
     use HasFactory;
 
+    protected $table = 'partitions';
+
     protected $fillable = [
         'titre',
         'compositeur',
@@ -16,6 +18,10 @@ class Partition extends Model
         'description',
         'dateAjout',
         'user_id',
+    ];
+
+    protected $casts = [
+        'dateAjout' => 'datetime',
     ];
 
     public function utilisateur()
