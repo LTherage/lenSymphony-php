@@ -31,7 +31,7 @@ class Arrangement extends Model
 
     public function instruments()
     {
-        return $this->hasMany(ArrangementInstrument::class);
+        return $this->hasMany(ArrangementInstrument::class); // BelongsToMany withpivot
     }
 
     public function commentaires()

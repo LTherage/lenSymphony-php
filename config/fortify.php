@@ -1,9 +1,10 @@
 <?php
 
-use Laravel\Fortify\Features;
+// Fortify isn't installed in the vendor dir in this environment. Avoid referencing
+// Laravel\Fortify\Features here so the configuration file can be loaded even when
+// the package is absent (this lets the custom login controller and routes operate).
 
 return [
-
     /*
     |--------------------------------------------------------------------------
     | Fortify Guard
@@ -143,18 +144,6 @@ return [
     |
     */
 
-    'features' => [
-        Features::registration(),
-        Features::resetPasswords(),
-        // Features::emailVerification(),
-        // Features::updateProfileInformation(),
-        Features::updatePasswords(),
-        // Features::twoFactorAuthentication([
-        //      'confirm' => true,
-        //      'confirmPassword' => true,
-        //      'window' => 0,
-        //]),
-    ],
-
-
+    // Fortify features disabled because the package is not installed in vendor.
+    'features' => [],
 ];

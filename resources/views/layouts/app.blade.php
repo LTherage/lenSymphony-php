@@ -221,7 +221,7 @@
 
 <!-- Main content -->
 <main>
-    @yield('content')
+    @yield('content') {{-- Composant $slot --}}
 </main>
 
 <!-- Footer -->

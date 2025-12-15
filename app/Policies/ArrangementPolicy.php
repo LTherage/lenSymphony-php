@@ -15,6 +15,7 @@ class ArrangementPolicy
         if ($user->isAdmin()) {
             return true;
         }
+
         return null;
     }
 
@@ -39,27 +40,15 @@ class ArrangementPolicy
      */
     public function update(Utilisateur $user, Arrangement $arrangement): bool
     {
-        // Seul le créateur peut modifier
-        return $arrangement->user_id === $user->id;
+        return $user->id === $arrangement->user_id;
     }
 
-    /**
-     * Vérifier si l'utilisateur peut supprimer l'arrangement
-     * Ne peut supprimer que si aucun commentaire
-     */
     public function delete(Utilisateur $user, Arrangement $arrangement): bool
     {
-        // Seul le créateur peut supprimer
-        if ($arrangement->user_id !== $user->id) {
+        if ($user->id !== $arrangement->user_id) {
             return false;
         }
 
-        // Vérifier qu'il n'y a pas de commentaires
-        if ($arrangement->commentaires()->count() > 0) {
-            return false;
-        }
-
-        return true;
+        return $arrangement->commentaires()->count() === 0;
     }
 }
-

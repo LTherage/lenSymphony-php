@@ -17,8 +17,8 @@
         <form action="{{ route('register') }}" method="POST">
             @csrf
             <div class="mb-3">
-                <label for="name" class="form-label">Nom d'utilisateur</label>
-                <input type="text" class="form-control" id="name" name="name" required value="{{ old('name') }}">
+                <label for="username" class="form-label">Nom d'utilisateur</label>
+                <input type="text" class="form-control" id="username" name="username" required value="{{ old('username') }}">
             </div>
             <div class="mb-3">
                 <label for="email" class="form-label">Adresse email</label>
