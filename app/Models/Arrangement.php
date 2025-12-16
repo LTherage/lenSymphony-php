@@ -7,18 +7,21 @@ use Illuminate\Database\Eloquent\Model;
 
 class Arrangement extends Model
 {
-    /** @use HasFactory<\Database\Factories\ArrangementFactory> */
     use HasFactory;
 
     protected $fillable = [
         'titre',
         'description',
-        'dateAjout',
-        'user_id',
         'partition_id',
+        'user_id',
+        'pistes',
+        'wav_path',
     ];
 
-    // Relations
+    protected $casts = [
+        'pistes' => 'array',
+    ];
+
     public function utilisateur()
     {
         return $this->belongsTo(Utilisateur::class, 'user_id');
@@ -29,9 +32,12 @@ class Arrangement extends Model
         return $this->belongsTo(Partition::class);
     }
 
+    // Many-to-many avec pivot track_index
     public function instruments()
     {
-        return $this->hasMany(ArrangementInstrument::class); // BelongsToMany withpivot
+        return $this->belongsToMany(Instrument::class, 'arrangement_instruments')
+            ->withPivot(['track_index', 'track'])
+            ->orderBy('arrangement_instruments.track_index');
     }
 
     public function commentaires()

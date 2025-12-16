@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             PartitionSeeder::class,
             ArrangementSeeder::class,
             InstrumentSeeder::class,
+            ArrangementInstrumentSeeder::class,
             CommentaireSeeder::class,
             LikeSeeder::class,
         ]);

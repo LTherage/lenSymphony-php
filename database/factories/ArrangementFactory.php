@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\ArrangementInstrument;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\Arrangement;
 use App\Models\Utilisateur;

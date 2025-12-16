@@ -117,3 +117,9 @@ Route::middleware('auth')->group(function() {
 Route::middleware(['auth', 'administrateur'])->prefix('admin')->name('admin.')->group(function () {
     Route::resource('users', AdminUserController::class)->only(['index','create','store','edit','update','destroy']);
 });
+
+
+Route::post(
+    '/arrangements/{arrangement}/generate-wav',
+    [\App\Http\Controllers\ArrangementController::class, 'generateWav']
+)->name('arrangements.generate.wav')->middleware('auth');
