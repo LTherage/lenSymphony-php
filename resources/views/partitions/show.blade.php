@@ -7,23 +7,6 @@
     <div class="container py-5">
         <div class="row">
             <div class="col-lg-8 mx-auto">
-
-            <div class="d-flex gap-2 mb-3 flex-wrap">
-                {{-- Créer --}}
-                @auth
-                    @can('create', App\Models\Partition::class)
-                        <a href="{{ route('partitions.create') }}" class="btn btn-primary">Créer</a>
-                    @endcan
-
-                    @cannot('create', App\Models\Partition::class)
-                        <button class="btn btn-primary disabled">Créer</button>
-                    @endcannot
-                @else
-                    <a href="{{ route('login') }}" class="btn btn-primary">Créer</a>
-                @endauth
-
-
-
             @if(session('success'))
                     <div class="alert alert-success alert-dismissible fade show">
                         <i class="bi bi-check-circle"></i> {{ session('success') }}
