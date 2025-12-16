@@ -39,7 +39,10 @@ class PartitionPolicy
      */
     public function update(Utilisateur $user, Partition $partition): bool
     {
-        return $partition->user_id === $user->id;
+        if ($user->isArrangeur()) {
+            return $user->id === $partition->user_id;
+        }
+        return $user->isAdmin();
     }
 
     /**
@@ -47,7 +50,9 @@ class PartitionPolicy
      */
     public function delete(Utilisateur $user, Partition $partition): bool
     {
-        // Allow only the creator (admins are allowed by before())
-        return $partition->user_id === $user->id;
+        if ($user->isArrangeur()) {
+            return $user->id === $partition->user_id && $partition->arrangements()->count() === 0;
+        }
+        return $user->isAdmin();
     }
 }

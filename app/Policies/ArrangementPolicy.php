@@ -40,15 +40,20 @@ class ArrangementPolicy
      */
     public function update(Utilisateur $user, Arrangement $arrangement): bool
     {
-        return $user->id === $arrangement->user_id;
+        if ($user->isArrangeur()) {
+            return $user->id === $arrangement->user_id;
+        }
+        return $user->isAdmin();
     }
 
     public function delete(Utilisateur $user, Arrangement $arrangement): bool
     {
-        if ($user->id !== $arrangement->user_id) {
-            return false;
+        if ($user->id == $arrangement->user_id && $user->isArrangeur() === true) {
+            return $arrangement->commentaires()->count() === 0;
         }
-
-        return $arrangement->commentaires()->count() === 0;
+        if($user->isAdmin()){
+            return $arrangement->commentaires()->count() === 0;
+        }
+        return false;
     }
 }
