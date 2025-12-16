@@ -12,21 +12,19 @@
                 {{-- Créer --}}
                 @auth
                     @can('create', App\Models\Partition::class)
-                        <a href="{{ route('partitions.create') }}" class="btn btn-primary">
-                            <i class="bi bi-plus-lg"></i> Créer
-                        </a>
-                    @else
-                        <button class="btn btn-primary disabled" aria-disabled="true" title="Permission requise">
-                            <i class="bi bi-plus-lg"></i> Créer
-                        </button>
+                        <a href="{{ route('partitions.create') }}" class="btn btn-primary">Créer</a>
                     @endcan
+
+                    @cannot('create', App\Models\Partition::class)
+                        <button class="btn btn-primary disabled">Créer</button>
+                    @endcannot
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-primary" title="Connectez-vous pour créer">
-                        <i class="bi bi-plus-lg"></i> Créer
-                    </a>
+                    <a href="{{ route('login') }}" class="btn btn-primary">Créer</a>
                 @endauth
 
-                @if(session('success'))
+
+
+            @if(session('success'))
                     <div class="alert alert-success alert-dismissible fade show">
                         <i class="bi bi-check-circle"></i> {{ session('success') }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
@@ -297,7 +295,7 @@
                 @else
                     <div class="alert alert-info text-center"><i class="bi bi-info-circle"></i> Aucun arrangement pour cette partition</div>
                 @endif
-
+            @endif
             </div>
         </div>
     </div>
