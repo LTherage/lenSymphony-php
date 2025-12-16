@@ -36,7 +36,7 @@ class Arrangement extends Model
     public function instruments()
     {
         return $this->belongsToMany(Instrument::class, 'arrangement_instruments')
-            ->withPivot('track_index')
+            ->withPivot(['track_index', 'track'])
             ->orderBy('arrangement_instruments.track_index');
     }
 

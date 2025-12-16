@@ -123,6 +123,3 @@ Route::post(
     '/arrangements/{arrangement}/generate-wav',
     [\App\Http\Controllers\ArrangementController::class, 'generateWav']
 )->name('arrangements.generate.wav')->middleware('auth');
-
-Route::post('/arrangements/{arrangement}/play', [ArrangementController::class, 'play'])
-    ->name('arrangements.play');

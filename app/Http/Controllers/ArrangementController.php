@@ -47,7 +47,8 @@ class ArrangementController extends Controller
         );
 
         // Chemin du JAR (par exemple dans storage/app/java/LenSymphony.jar)
-        $jarPath = storage_path('app/java/LenSymphony.jar');
+        $jarPath = base_path('java/LenSymphony.jar');
+
 
         if (! file_exists($jarPath)) {
             return back()->with('error', 'LenSymphony JAR introuvable.');
@@ -68,7 +69,7 @@ class ArrangementController extends Controller
             '-jar',
             $jarPath,
             $musicXmlPath,
-            $instrumentNames,   // 2ᵉ argument = string "INSTR1,INSTR2,..."
+            $instrumentNames,
         ]);
 
         $process->setTimeout(60);
@@ -91,9 +92,8 @@ class ArrangementController extends Controller
         $this->authorize('update', $arrangement);
 
         $instruments = Instrument::all();
-        $tracks = $arrangement->pistes ?? []; // ou re-parsing XML
+        $tracks = $arrangement->pistes ?? [];
 
-        // On veut avoir pour chaque piste l'instrument actuel (via pivot)
         $currentInstruments = $arrangement->instruments
             ->sortBy('pivot.track_index')
             ->values();
@@ -164,7 +164,7 @@ class ArrangementController extends Controller
     {
         $this->authorize('update', $arrangement);
 
-        $xmlFile = $arrangement->partition->xml_path; // "partitions/xxx.xml"
+        $xmlFile = $arrangement->partition->xml_path;
         if (empty($xmlFile)) {
             return back()->with('error', 'Aucun fichier MusicXML associé à cette partition.');
         }
@@ -188,47 +188,43 @@ class ArrangementController extends Controller
 
     public function store(Request $request)
     {
-        // Validation de la requête
         $data = $request->validate([
-            'partition_id'                 => ['required', 'exists:partitions,id'],
-            'titre'                        => ['required', 'string', 'min:5', 'max:50'],
-            'description'                  => ['nullable', 'string', 'max:500'],
-            'tracks'                       => ['required', 'array', 'min:1'],
-            'tracks.*.name'               => ['required', 'string', 'max:100'],
-            'tracks.*.instrument_id'      => ['required', 'exists:instruments,id'],
+            'partition_id'   => ['required', 'exists:partitions,id'],
+            'titre'          => ['required', 'string', 'max:50'],
+            'description'    => ['nullable', 'string', 'max:500'],
+            'instruments.0'  => ['required', 'exists:instruments,id'],
+            'instruments.*'  => ['nullable', 'exists:instruments,id'],
         ]);
 
         $partition = Partition::findOrFail($data['partition_id']);
 
-        // Créer l'arrangement
+        $instrumentIds = collect($data['instruments'])
+            ->filter(fn ($id) => !empty($id))
+            ->values()
+            ->all();
+
         $arrangement = Arrangement::create([
             'partition_id' => $partition->id,
             'user_id'      => auth()->id(),
             'titre'        => $data['titre'],
             'description'  => $data['description'] ?? null,
-            // On stocke les noms de pistes dans le JSON "pistes" pour info
-            'pistes'       => collect($data['tracks'])->map(fn($t) => [
-                'name' => $t['name'],
-            ])->toArray(),
         ]);
 
-        // Préparer les données pivot (instrument_id => [track_index, track])
         $pivotData = [];
-        foreach ($data['tracks'] as $index => $track) {
-            $instrumentId = (int) $track['instrument_id'];
+        foreach ($instrumentIds as $index => $instrumentId) {
             $pivotData[$instrumentId] = [
                 'track_index' => $index,
-                'track'       => $track['name'], // ex: "P1.1"
+                'track'       => 'P1.' . ($index + 1),
             ];
         }
 
-        // Attacher les instruments avec l'ordre des pistes
         $arrangement->instruments()->sync($pivotData);
 
         return redirect()
             ->route('arrangements.show', $arrangement)
             ->with('success', 'Arrangement créé avec succès.');
     }
+
 
 
 

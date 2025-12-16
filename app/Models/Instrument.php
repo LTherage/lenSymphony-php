@@ -13,8 +13,8 @@ class Instrument extends Model
 
     public function arrangements()
     {
-        return $this->belongsToMany(Arrangement::class, 'arrangement_instrument')
-            ->withPivot('track_index')
+        return $this->belongsToMany(Arrangement::class, 'arrangement_instruments')
+            ->withPivot(['track_index', 'track'])
             ->withTimestamps();
     }
 }

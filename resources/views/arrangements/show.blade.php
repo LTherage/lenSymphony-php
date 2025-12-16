@@ -67,13 +67,6 @@
                         Générer l’audio
                     </button>
                 </form>
-
-                <form method="POST" action="{{ route('arrangements.play', $arrangement) }}">
-                    @csrf
-                    <button type="submit" class="btn btn-primary mt-2">
-                        ▶ Play
-                    </button>
-                </form>
             @endauth
         @endif
 
