@@ -8,7 +8,7 @@ class LenSymphonyHelper
 {
     public static function generateWav(string $xmlPath, string $instrumentNames): bool
     {
-        $jarPath = base_path('storage/app/java/jar/LenSymphony.jar');
+        $jarPath = base_path('java/LenSymphony.jar');
 
         if (! file_exists($jarPath)) {
             \Log::error('LenSymphony JAR introuvable', ['jar' => $jarPath]);
