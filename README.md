@@ -269,9 +269,9 @@ Le JAR de LenSymphony doit être présent dans :
 
 java/LenSymphony.jar
 
-Le code utilise `base_path('java/jar/LenSymphony.jar')` pour le trouver. [web:293]
+Le code utilise `base_path('java/LenSymphony.jar')` pour le trouver. [web:293]
 
-Ne pas mettre ce fichier dans `storage/`, mais bien dans `java/jar/` à la racine du projet.
+Ne pas mettre ce fichier dans `storage/`, mais bien dans `java` à la racine du projet.
 
 ### 7. Java requis
 
@@ -283,7 +283,13 @@ Si la commande n’est pas reconnue, installer Java (JRE/JDK) et ajouter `java` 
 
 Puis ouvrir dans le navigateur :
 
-http://127.0.0.1:8000
+`php artisan serve`
 
 Les partitions peuvent être créées, les fichiers MusicXML uploadés, puis les arrangements générés.  
 Le bouton “Générer l’audio” produit un fichier WAV dans `storage/app/public/partitions`, accessible via `public/storage/partitions/...`. [web:95]
+
+### IMPORTANT :
+
+En raison du .jar fait dans la partie 1, notre site ne peut que générer un fichier unique (.wav).
+Ce qui veut dire qu'une partition ne peut avoir qu'au maximum 1 arrangement/wav.
+Si vous voulez tester avec d'autres arrangements, il faut supprimer le fichier .wav nouvellement créé et recréer/associer le nouvel arrangement.
