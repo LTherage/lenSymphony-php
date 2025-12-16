@@ -14,6 +14,10 @@ return new class extends Migration
             $table->string('compositeur', 50);
             $table->string('genre', 20);
             $table->text('description')->nullable();
+
+            // 👇 fichier XML
+            $table->string('xml_path')->nullable();
+
             $table->dateTime('dateAjout');
             $table->foreignId('user_id')->constrained('utilisateurs')->onDelete('cascade');
             $table->timestamps();
