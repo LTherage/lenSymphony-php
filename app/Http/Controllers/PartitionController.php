@@ -5,42 +5,41 @@ namespace App\Http\Controllers;
 use App\Models\Partition;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class PartitionController extends Controller
 {
-    /**
-     * Afficher la liste des partitions (utilisateurs authentifiés)
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $partitions = Partition::with('utilisateur')
-            ->orderBy('dateAjout', 'desc')
-            ->paginate(12);
+        $query = Partition::query();
 
+        if ($request->filled('titre')) {
+            $query->where('titre', 'like', '%' . $request->titre . '%');
+        }
+        if ($request->filled('compositeur')) {
+            $query->where('compositeur', 'like', '%' . $request->compositeur . '%');
+        }
+        if ($request->filled('genre')) {
+            $query->where('genre', $request->genre);
+        }
+
+        $partitions = $query->with('utilisateur')->orderBy('dateAjout', 'desc')->paginate(12);
         return view('partitions.index', compact('partitions'));
     }
 
-    /**
-     * Afficher les détails d'une partition (utilisateurs authentifiés)
-     */
+
     public function show(Partition $partition)
     {
         $partition->load('utilisateur', 'arrangements');
         return view('partitions.show', compact('partition'));
     }
 
-    /**
-     * Afficher le formulaire de création (arrangeur/admin)
-     */
     public function create()
     {
         $this->authorize('create', Partition::class);
         return view('partitions.create');
     }
 
-    /**
-     * Enregistrer une nouvelle partition (arrangeur/admin)
-     */
     public function store(Request $request)
     {
         $this->authorize('create', Partition::class);
@@ -50,13 +49,20 @@ class PartitionController extends Controller
             'compositeur' => 'required|string|max:50',
             'genre' => 'required|string|max:20',
             'description' => 'nullable|string|max:500',
+            'xml_file' => 'required|file|mimes:xml',
+            'pdf_file' => 'nullable|file|mimes:pdf',
         ]);
+
+        $xmlPath = $request->file('xml_file')->store('partitions', 'public');
+        $pdfPath = $request->file('pdf_file') ? $request->file('pdf_file')->store('partitions', 'public') : null;
 
         $partition = Partition::create([
             'titre' => $validated['titre'],
             'compositeur' => $validated['compositeur'],
             'genre' => $validated['genre'],
             'description' => $validated['description'] ?? null,
+            'xml_path' => $xmlPath,
+            'pdf_path' => $pdfPath,
             'dateAjout' => now(),
             'user_id' => Auth::id(),
         ]);
@@ -65,18 +71,12 @@ class PartitionController extends Controller
             ->with('success', 'Partition créée avec succès !');
     }
 
-    /**
-     * Afficher le formulaire de modification (créateur/admin)
-     */
     public function edit(Partition $partition)
     {
         $this->authorize('update', $partition);
         return view('partitions.edit', compact('partition'));
     }
 
-    /**
-     * Mettre à jour une partition (créateur/admin)
-     */
     public function update(Request $request, Partition $partition)
     {
         $this->authorize('update', $partition);
@@ -86,24 +86,42 @@ class PartitionController extends Controller
             'compositeur' => 'required|string|max:50',
             'genre' => 'required|string|max:20',
             'description' => 'nullable|string|max:500',
+            'xml_file' => 'nullable|file|mimes:xml',
+            'pdf_file' => 'nullable|file|mimes:pdf',
         ]);
 
-        $partition->update($validated);
+        $partition->update([
+            'titre' => $validated['titre'],
+            'compositeur' => $validated['compositeur'],
+            'genre' => $validated['genre'],
+            'description' => $validated['description'] ?? null,
+        ]);
+
+        if ($request->hasFile('xml_file')) {
+            if ($partition->xml_path) Storage::disk('public')->delete($partition->xml_path);
+            $partition->xml_path = $request->file('xml_file')->store('partitions', 'public');
+            $partition->save();
+        }
+
+        if ($request->hasFile('pdf_file')) {
+            if ($partition->pdf_path) Storage::disk('public')->delete($partition->pdf_path);
+            $partition->pdf_path = $request->file('pdf_file')->store('partitions', 'public');
+            $partition->save();
+        }
 
         return redirect()->route('partitions.show', $partition)
             ->with('success', 'Partition mise à jour avec succès !');
     }
 
-    /**
-     * Supprimer une partition (créateur/admin, sans arrangements)
-     */
     public function destroy(Partition $partition)
     {
         $this->authorize('delete', $partition);
 
+        if ($partition->xml_path) Storage::disk('public')->delete($partition->xml_path);
+        if ($partition->pdf_path) Storage::disk('public')->delete($partition->pdf_path);
+
         $partition->delete();
 
-        // Redirect to home after deletion (user requested this behavior)
         return redirect()->route('home')
             ->with('success', 'Partition supprimée avec succès !');
     }

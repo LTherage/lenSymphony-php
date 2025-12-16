@@ -16,6 +16,7 @@ class Partition extends Model
         'compositeur',
         'genre',
         'description',
+        'xml_path',
         'dateAjout',
         'user_id',
     ];
