@@ -9,14 +9,24 @@ use Illuminate\Support\Facades\Storage;
 
 class PartitionController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $partitions = Partition::with('utilisateur')
-            ->orderBy('dateAjout', 'desc')
-            ->paginate(12);
+        $query = Partition::query();
 
+        if ($request->filled('titre')) {
+            $query->where('titre', 'like', '%' . $request->titre . '%');
+        }
+        if ($request->filled('compositeur')) {
+            $query->where('compositeur', 'like', '%' . $request->compositeur . '%');
+        }
+        if ($request->filled('genre')) {
+            $query->where('genre', $request->genre);
+        }
+
+        $partitions = $query->with('utilisateur')->orderBy('dateAjout', 'desc')->paginate(12);
         return view('partitions.index', compact('partitions'));
     }
+
 
     public function show(Partition $partition)
     {

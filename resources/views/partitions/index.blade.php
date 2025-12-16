@@ -15,8 +15,20 @@
                 @endcan
             @endauth
         </div>
+        <form method="GET" class="mb-4 d-flex gap-2 flex-wrap">
+            <input type="text" name="titre" value="{{ request('titre') }}" class="form-control" placeholder="Titre">
+            <input type="text" name="compositeur" value="{{ request('compositeur') }}" class="form-control" placeholder="Compositeur">
+            <select name="genre" class="form-select">
+                <option value="">-- Genre --</option>
+                @foreach(['Classique','Jazz','Pop','Rock','Electronique','Symphonique','Ambient'] as $genre)
+                    <option value="{{ $genre }}" {{ request('genre') === $genre ? 'selected' : '' }}>{{ $genre }}</option>
+                @endforeach
+            </select>
+            <button class="btn btn-primary">Filtrer</button>
+        </form>
 
-        @if(session('success'))
+
+    @if(session('success'))
             <div class="alert alert-success alert-dismissible fade show">
                 <i class="bi bi-check-circle"></i> {{ session('success') }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>

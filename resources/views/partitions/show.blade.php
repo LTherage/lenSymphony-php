@@ -22,11 +22,17 @@
                     <div class="card-body p-5">
                         <h1 class="fw-bold mb-4">
                             {{ $partition->titre }}
+
                             @if($partition->xml_path)
-                                <span class="badge bg-success"><i class="bi bi-file-earmark-music"></i> XML</span>
+                                <span class="badge bg-success">
+                                <i class="bi bi-file-earmark-music"></i> XML
+                            </span>
                             @endif
+
                             @if($partition->pdf_path)
-                                <span class="badge bg-danger"><i class="bi bi-file-earmark-pdf"></i> PDF</span>
+                                <span class="badge bg-danger">
+                                <i class="bi bi-file-earmark-pdf"></i> PDF
+                            </span>
                             @endif
                         </h1>
 
@@ -107,6 +113,8 @@
                                                 <button class="btn btn-danger btn-sm">Supprimer</button>
                                             </form>
                                         @endcan
+                                        <button class="btn btn-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#arrangementModal">Voir</button>
+                                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#playerModal">Jouer</button>
                                     </div>
                                 </div>
                             @endforeach
@@ -116,6 +124,38 @@
                     <div class="alert alert-info text-center"><i class="bi bi-info-circle"></i> Aucun arrangement pour cette partition</div>
                 @endif
 
+            </div>
+        </div>
+    </div>
+
+    {{-- Modals placeholder --}}
+    <div class="modal fade" id="arrangementModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Fonctionnalité en cours</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Cette fonctionnalité sera disponible prochainement.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="playerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Lecteur audio</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <audio controls style="width: 100%;">
+                        <source src="#" type="audio/mpeg">
+                        Votre navigateur ne supporte pas le lecteur audio.
+                    </audio>
+                </div>
             </div>
         </div>
     </div>
