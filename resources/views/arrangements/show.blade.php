@@ -78,10 +78,7 @@
         @endif
 
 
-
-        <a href="{{ url()->previous() }}" class="btn btn-secondary mt-4">
-            Retour
-        </a>
+        <a class="btn btn-secondary mt-4" href="{{ route('arrangements.index') }}">Retour</a>
 
     </div>
 @endsection
