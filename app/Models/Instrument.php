@@ -7,18 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class Instrument extends Model
 {
-    /** @use HasFactory<\Database\Factories\InstrumentFactory> */
     use HasFactory;
 
-    protected $fillable = [
-        'nom',
-        'famille',
-        'description',
-    ];
+    protected $fillable = ['name', 'label'];
 
-    // Relations
     public function arrangements()
     {
-        return $this->hasMany(ArrangementInstrument::class);
+        return $this->belongsToMany(Arrangement::class, 'arrangement_instruments')
+            ->withPivot(['track_index', 'track'])
+            ->withTimestamps();
     }
 }
