@@ -15,7 +15,7 @@ class LikeFactory extends Factory
     {
         return [
             'type' => $this->faker->randomElement(['like', 'dislike']),
-            'utilisateur_id' => Utilisateur::factory(),
+            'user_id' => Utilisateur::factory(),
             'arrangement_id' => Arrangement::factory(),
         ];
     }

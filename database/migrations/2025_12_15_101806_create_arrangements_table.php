@@ -10,10 +10,10 @@ return new class extends Migration
     {
         Schema::create('arrangements', function (Blueprint $table) {
             $table->id();
-            $table->string('nom', 50);
+            $table->string('titre', 50);
             $table->text('description')->nullable();
             $table->dateTime('dateAjout');
-            $table->foreignId('utilisateur_id')->constrained('utilisateurs')->onDelete('cascade');
+            $table->foreignId('user_id')->constrained('utilisateurs')->onDelete('cascade');
             $table->foreignId('partition_id')->constrained('partitions')->onDelete('cascade');
             $table->timestamps();
         });

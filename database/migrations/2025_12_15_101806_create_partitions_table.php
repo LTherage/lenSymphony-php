@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('genre', 20);
             $table->text('description')->nullable();
             $table->dateTime('dateAjout');
-            $table->foreignId('utilisateur_id')->constrained('utilisateurs')->onDelete('cascade');
+            $table->foreignId('user_id')->constrained('utilisateurs')->onDelete('cascade');
             $table->timestamps();
         });
     }
