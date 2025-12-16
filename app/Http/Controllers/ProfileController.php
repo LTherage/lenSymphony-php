@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Commentaire;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -49,5 +50,18 @@ class ProfileController extends Controller
         $user->save();
 
         return redirect()->route('profile.show')->with('success', 'Profil mis à jour avec succès !');
+    }
+
+    public function comments()
+    {
+        $user = Auth::user();
+
+        $comments = Commentaire::with(['arrangement'])
+            ->withCount('likes')
+            ->where('user_id', $user->id)
+            ->orderByDesc('dateAjout')
+            ->paginate(15);
+
+        return view('profile.comments', compact('user', 'comments'));
     }
 }
