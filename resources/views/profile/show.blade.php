@@ -201,7 +201,7 @@
                 @else
                     <div class="row g-3 justify-content-center">
                         @foreach($arrangements as $arrangement)
-                            @include('components.arrangement-card', ['arrangement' => $arrangement])
+                            @include('components.card-arrangement', ['arrangement' => $arrangement])
                         @endforeach
                     </div>
                 @endif
