@@ -60,7 +60,7 @@ Route::middleware('auth')->group(function() {
     // Partitions (index / destroy / create/edit/store/update sont plus bas)
     Route::get('/partitions', [\App\Http\Controllers\PartitionController::class, 'index'])->name('partitions.index');
     Route::delete('/partitions/{partition}', [\App\Http\Controllers\PartitionController::class, 'destroy'])
-        ->name('partitions.destroy')->whereNumber('partition');
+        ->name('partitions.destroy')->middleware('auth')-> whereNumber('partition');
 
     // Arrangements (index / destroy)
     Route::get('/arrangements', [\App\Http\Controllers\ArrangementController::class, 'index'])->name('arrangements.index');
