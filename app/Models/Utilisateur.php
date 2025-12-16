@@ -36,6 +36,7 @@ class Utilisateur extends Authenticatable
         return $this->hasMany(Partition::class, 'user_id');
     }
 
+    // Arrangements créés par l'utilisateur
     public function arrangements()
     {
         return $this->hasMany(Arrangement::class, 'user_id');

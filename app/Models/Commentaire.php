@@ -11,6 +11,8 @@ class Commentaire extends Model
     use HasFactory;
 
     protected $fillable = [
+        'titre',
+        'note',
         'contenu',
         'dateAjout',
         'user_id',

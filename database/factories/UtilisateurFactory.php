@@ -15,8 +15,8 @@ class UtilisateurFactory extends Factory
         return [
             'email' => $this->faker->unique()->safeEmail(),
             'username' => $this->faker->userName(),
-            'avatar' => $this->faker->imageUrl(100, 100, 'people'),
-            'role' => $this->faker->randomElement(['utilisateur', 'administrateur']),
+            'avatar' => $this->faker->imageUrl(150, 150, 'people', true, 'Faker'),
+            'role' => $this->faker->randomElement(['utilisateur', 'arrangeur', 'administrateur']),
             'password' => Hash::make('password123'),
         ];
     }

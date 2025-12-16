@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.auth-layout')
 
 @section('content')
     <div class="container mt-5">
@@ -32,7 +32,10 @@
                 <label for="password_confirmation" class="form-label">Confirmez le mot de passe</label>
                 <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" required>
             </div>
-            <button type="submit" class="btn btn-primary">S'inscrire</button>
+            <div class="d-flex align-items-center gap-2">
+                <button type="submit" class="btn btn-primary">S'inscrire</button>
+                <a href="{{ route('home') }}" class="btn btn-secondary">Accueil</a>
+            </div>
         </form>
     </div>
 @endsection

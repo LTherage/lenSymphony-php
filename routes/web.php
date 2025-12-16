@@ -12,15 +12,22 @@ use Illuminate\Support\Facades\Route;
 // ============================================================
 // ROUTES PUBLIQUES (Visiteur + Authentifiés)
 // ============================================================
-
 Route::get('/', function () { return view('home'); })->name('home');
 Route::get('/about', function () { return view('about'); })->name('about');
 Route::get('/contact', function () { return view('contact'); })->name('contact');
 
+// Permettre l'affichage public des pages "show"
+Route::get('/partitions/{partition}', [PartitionController::class, 'show'])
+    ->name('partitions.show')
+    ->whereNumber('partition');
+
+Route::get('/arrangements/{arrangement}', [ArrangementController::class, 'show'])
+    ->name('arrangements.show')
+    ->whereNumber('arrangement');
+
 // ============================================================
 // ROUTES D'AUTHENTIFICATION (Guest)
 // ============================================================
-
 Route::middleware('guest')->group(function () {
     Route::get('/login', function () { return view('auth.login'); })->name('login');
     Route::post('/login', [LoginController::class, 'store']);
@@ -40,47 +47,73 @@ Route::post('/logout', [\Laravel\Fortify\Http\Controllers\AuthenticatedSessionCo
     ->middleware('auth');
 
 // ============================================================
-// ROUTES UTILISATEUR (auth) - index / show / destroy
+// ROUTES UTILISATEUR (auth) - index / destroy / profil
 // ============================================================
-
 Route::middleware('auth')->group(function() {
     // Profil
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
-    // Partitions
-    Route::get('/partitions', [PartitionController::class, 'index'])->name('partitions.index');
-    Route::get('/partitions/{partition}', [PartitionController::class, 'show'])->name('partitions.show')->whereNumber('partition');
-    Route::delete('/partitions/{partition}', [PartitionController::class, 'destroy'])->name('partitions.destroy')->whereNumber('partition');
+    // Liste des commentaires d'un utilisateur (depuis le profil)
+    Route::get('/profile/comments', [ProfileController::class, 'comments'])->name('profile.comments');
 
-    // Arrangements
-    Route::get('/arrangements', [ArrangementController::class, 'index'])->name('arrangements.index');
-    Route::get('/arrangements/{arrangement}', [ArrangementController::class, 'show'])->name('arrangements.show')->whereNumber('arrangement');
-    Route::delete('/arrangements/{arrangement}', [ArrangementController::class, 'destroy'])->name('arrangements.destroy')->whereNumber('arrangement');
+    // Partitions (index / destroy / create/edit/store/update sont plus bas)
+    Route::get('/partitions', [\App\Http\Controllers\PartitionController::class, 'index'])->name('partitions.index');
+    Route::delete('/partitions/{partition}', [\App\Http\Controllers\PartitionController::class, 'destroy'])
+        ->name('partitions.destroy')->middleware('auth')-> whereNumber('partition');
+
+    // Arrangements (index / destroy)
+    Route::get('/arrangements', [\App\Http\Controllers\ArrangementController::class, 'index'])->name('arrangements.index');
+    Route::delete('/arrangements/{arrangement}', [\App\Http\Controllers\ArrangementController::class, 'destroy'])
+        ->name('arrangements.destroy')->whereNumber('arrangement');
+
+    // Routes pour la gestion des commentaires et likes (nécessite auth)
+    // Commentaires : store / update / destroy
+    Route::post('/arrangements/{arrangement}/comments', [\App\Http\Controllers\CommentaireController::class, 'store'])
+        ->name('arrangements.comments.store')->whereNumber('arrangement');
+
+    Route::put('/arrangements/{arrangement}/comments/{comment}', [\App\Http\Controllers\CommentaireController::class, 'update'])
+        ->name('arrangements.comments.update')->whereNumber('arrangement')->whereNumber('comment');
+
+    Route::delete('/arrangements/{arrangement}/comments/{comment}', [\App\Http\Controllers\CommentaireController::class, 'destroy'])
+        ->name('arrangements.comments.destroy')->whereNumber('arrangement')->whereNumber('comment');
+
+    // Likes / dislikes toggle
+    Route::post('/arrangements/{arrangement}/comments/{comment}/toggle-like', [\App\Http\Controllers\CommentaireController::class, 'toggle'])
+        ->name('arrangements.comments.toggle')
+        ->whereNumber('arrangement')
+        ->whereNumber('comment');
+
+    Route::post('/arrangements/{arrangement}/likes/toggle', [ArrangementController::class, 'toggleLike'])
+        ->name('arrangements.likes.toggle')
+        ->whereNumber('arrangement')
+        ->middleware('auth');
 });
 
 // ============================================================
 // ROUTES CREATE / EDIT / STORE / UPDATE (auth + policies)
 // ============================================================
-
 Route::middleware('auth')->group(function() {
     // Partitions
-    Route::get('/partitions/create', [PartitionController::class, 'create'])->name('partitions.create');
-    Route::post('/partitions', [PartitionController::class, 'store'])->name('partitions.store');
-    Route::get('/partitions/{partition}/edit', [PartitionController::class, 'edit'])->name('partitions.edit')->whereNumber('partition');
-    Route::put('/partitions/{partition}', [PartitionController::class, 'update'])->name('partitions.update')->whereNumber('partition');
+    Route::get('/partitions/create', [\App\Http\Controllers\PartitionController::class, 'create'])->name('partitions.create');
+    Route::post('/partitions', [\App\Http\Controllers\PartitionController::class, 'store'])->name('partitions.store');
+    Route::get('/partitions/{partition}/edit', [\App\Http\Controllers\PartitionController::class, 'edit'])
+        ->name('partitions.edit')->whereNumber('partition');
+    Route::put('/partitions/{partition}', [\App\Http\Controllers\PartitionController::class, 'update'])
+        ->name('partitions.update')->whereNumber('partition');
 
     // Arrangements
-    Route::get('/arrangements/create', [ArrangementController::class, 'create'])->name('arrangements.create');
-    Route::post('/arrangements', [ArrangementController::class, 'store'])->name('arrangements.store');
-    Route::get('/arrangements/{arrangement}/edit', [ArrangementController::class, 'edit'])->name('arrangements.edit')->whereNumber('arrangement');
-    Route::put('/arrangements/{arrangement}', [ArrangementController::class, 'update'])->name('arrangements.update')->whereNumber('arrangement');
+    Route::get('/arrangements/create', [\App\Http\Controllers\ArrangementController::class, 'create'])->name('arrangements.create');
+    Route::post('/arrangements', [\App\Http\Controllers\ArrangementController::class, 'store'])->name('arrangements.store');
+    Route::get('/arrangements/{arrangement}/edit', [\App\Http\Controllers\ArrangementController::class, 'edit'])
+        ->name('arrangements.edit')->whereNumber('arrangement');
+    Route::put('/arrangements/{arrangement}', [\App\Http\Controllers\ArrangementController::class, 'update'])
+        ->name('arrangements.update')->whereNumber('arrangement');
 });
 
 // ============================================================
 // ROUTES ADMINISTRATEUR (auth + administrateur)
 // ============================================================
-
 Route::middleware(['auth', 'administrateur'])->prefix('admin')->name('admin.')->group(function () {
     Route::resource('users', AdminUserController::class)->only(['index','create','store','edit','update','destroy']);
 });
