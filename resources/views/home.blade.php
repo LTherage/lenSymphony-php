@@ -58,15 +58,17 @@
         <h2 class="text-center mb-5 fw-bold">Nos Fonctionnalités</h2>
         <div class="row g-4">
             <div class="col-md-4">
-                <div class="card h-100 text-center">
-                    <div class="card-body">
-                        <div class="display-4 text-primary mb-3">
-                            <i class="bi bi-file-earmark-music"></i>
+                <a href="{{ route('partitions.index') }}" class="text-decoration-none text-reset">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <div class="display-4 text-primary mb-3">
+                                <i class="bi bi-file-earmark-music"></i>
+                            </div>
+                            <h5 class="card-title fw-bold"> Partitions </h5>
+                            <p class="card-text text-muted">Accédez à une vaste collection de partitions musicales et explorez différents genres.</p>
                         </div>
-                        <h5 class="card-title fw-bold">Partitions</h5>
-                        <p class="card-text text-muted">Accédez à une vaste collection de partitions musicales et explorez différents genres.</p>
                     </div>
-                </div>
+                </a>
             </div>
             <div class="col-md-4">
                 <a href="{{ route('arrangements.index') }}" class="text-decoration-none text-reset">
