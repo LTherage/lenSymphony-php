@@ -73,11 +73,16 @@
                             @endcan
 
                             @can('delete', $partition)
-                                <form action="{{ route('partitions.destroy', $partition) }}" method="POST" onsubmit="return confirm('Supprimer cette partition ?')">
+                                {{-- Fallback form kept (hidden) --}}
+                                <form id="delete-partition-form" action="{{ route('partitions.destroy', $partition) }}" method="POST" style="display:none;">
                                     @csrf
                                     @method('DELETE')
-                                    <button class="btn btn-danger"><i class="bi bi-trash"></i> Supprimer</button>
                                 </form>
+
+                                {{-- Visible button opens confirmation modal --}}
+                                <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deletePartitionModal">
+                                    <i class="bi bi-trash"></i> Supprimer
+                                </button>
                             @endcan
                         </div>
                     </div>
@@ -284,6 +289,42 @@
     </div>
 
     {{-- Modals placeholder --}}
+    {{-- Delete confirmation modal --}}
+    <div class="modal fade" id="deletePartitionModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form action="{{ route('partitions.destroy', $partition) }}" method="POST">
+                    @csrf
+                    @method('DELETE')
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmer la suppression</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        @if($partition->arrangements()->count() > 0)
+                            <div class="alert alert-danger">Impossible de supprimer : cette partition possède des arrangements associés.</div>
+                        @else
+                            <p>Vous êtes sur le point de supprimer définitivement la partition <strong>{{ $partition->titre }}</strong>.</p>
+                            <p class="text-danger">Cette opération est irréversible. Voulez-vous continuer ?</p>
+                        @endif
+
+                        @if($errors->has('delete'))
+                            <div class="alert alert-danger mt-2">{{ $errors->first('delete') }}</div>
+                        @endif
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        @if($partition->arrangements()->count() > 0)
+                            <button type="button" class="btn btn-danger" disabled>Impossible</button>
+                        @else
+                            <button type="submit" class="btn btn-danger">Supprimer définitivement</button>
+                        @endif
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <div class="modal fade" id="arrangementModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">

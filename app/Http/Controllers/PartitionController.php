@@ -115,14 +115,28 @@ class PartitionController extends Controller
 
     public function destroy(Partition $partition)
     {
-        $this->authorize('delete', $partition);
+        $user = auth()->user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
 
-        if ($partition->xml_path) Storage::disk('public')->delete($partition->xml_path);
-        if ($partition->pdf_path) Storage::disk('public')->delete($partition->pdf_path);
+        if ($user->id !== $partition->user_id || !in_array($user->role, ['arrangeur', 'administrateur'])) {
+            abort(403);
+        }
+
+        if ($partition->arrangements()->count() > 0) {
+            return redirect()->back()->withErrors(['delete' => 'Impossible de supprimer : cette partition possède des arrangements associés.']);
+        }
+
+        if (!empty($partition->xml_path)) {
+            Storage::disk('public')->delete($partition->xml_path);
+        }
+        if (!empty($partition->pdf_path)) {
+            Storage::disk('public')->delete($partition->pdf_path);
+        }
 
         $partition->delete();
 
-        return redirect()->route('home')
-            ->with('success', 'Partition supprimée avec succès !');
+        return redirect()->route('partitions.index')->with('success', 'Partition supprimée avec succès.');
     }
 }
