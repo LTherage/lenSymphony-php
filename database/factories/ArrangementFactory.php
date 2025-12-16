@@ -17,7 +17,7 @@ class ArrangementFactory extends Factory
             'titre' => $this->faker->sentence(2),
             'description' => $this->faker->paragraph(),
             'dateAjout' => $this->faker->dateTimeBetween('-1 years', 'now'),
-            'user_id' => Utilisateur::factory(),
+            'user_id' => auth()->id() ?? Utilisateur::inRandomOrder()->first()->id,
             'partition_id' => Partition::factory(),
         ];
     }

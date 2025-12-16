@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Arrangement;
+use App\Models\Like;
 use Illuminate\Http\Request;
 
 class ArrangementController extends Controller
@@ -72,5 +73,38 @@ class ArrangementController extends Controller
         return redirect()
             ->back()
             ->with('success', 'Arrangement supprimé.');
+    }
+
+    public function toggleLike(Request $request, Arrangement $arrangement)
+    {
+        $data = $request->validate([
+            'type' => 'required|in:like,dislike',
+        ]);
+
+        $user = auth()->user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        $existing = Like::where('user_id', $user->id)
+            ->where('arrangement_id', $arrangement->id)
+            ->first();
+
+        if ($existing) {
+            if ($existing->type === $data['type']) {
+                $existing->delete();
+            } else {
+                $existing->type = $data['type'];
+                $existing->save();
+            }
+        } else {
+            Like::create([
+                'user_id' => $user->id,
+                'arrangement_id' => $arrangement->id,
+                'type' => $data['type'],
+            ]);
+        }
+
+        return back();
     }
 }
