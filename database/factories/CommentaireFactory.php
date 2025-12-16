@@ -16,7 +16,7 @@ class CommentaireFactory extends Factory
         return [
             'contenu' => $this->faker->paragraph(),
             'dateAjout' => $this->faker->dateTimeThisYear(),
-            'user_id' => Utilisateur::factory(),
+            'user_id' => auth()->id() ?? Utilisateur::inRandomOrder()->first()->id,
             'arrangement_id' => Arrangement::factory(),
         ];
     }
