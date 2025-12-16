@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.auth-layout')
 
 @section('content')
     <div class="container mt-5">
@@ -22,7 +22,10 @@
                 @enderror
             </div>
 
-            <button type="submit" class="btn btn-primary">Se connecter</button>
+            <div class="d-flex align-items-center gap-2">
+                <button type="submit" class="btn btn-primary">Se connecter</button>
+                <a href="{{ route('home') }}" class="btn btn-secondary">Accueil</a>
+            </div>
         </form>
         <div class="mt-3">
             <a href="{{ route('password.request') }}">Mot de passe oublié ?</a>
